@@ -86,6 +86,10 @@
         org-outline-path-complete-in-steps nil
         org-refile-allow-creating-parent-nodes 'confirm
         org-agenda-span 'month
+        org-agenda-prefix-format '((agenda . " %i %-12:c%?-12t% s")
+                                   (todo . " %i ")
+                                   (tags . " %i %-12:c")
+                                   (search . " %i %-12:c"))
         org-super-agenda-groups '((:auto-parent t :auto-group t))
         org-archive-location (file-name-concat org-directory "archive.org::* Archived"))
   (setq org-capture-templates

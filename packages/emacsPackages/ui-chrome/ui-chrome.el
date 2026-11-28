@@ -40,6 +40,10 @@
   (add-hook 'ibuffer-mode-hook 'nerd-icons-ibuffer-mode)
   (nerd-icons-completion-mode)
 
+  (setq org-agenda-category-icon-alist
+        `(("\\`inbox\\'"    ,(list (nerd-icons-faicon "nf-fa-inbox" :height 0.9)))
+          ("\\`projects\\'" ,(list (nerd-icons-faicon "nf-fa-tasks"  :height 0.9)))))
+
   (doom-modeline-mode 1)
   (setq doom-modeline-height 25
         doom-modeline-bar-width 4
