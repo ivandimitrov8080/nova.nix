@@ -88,7 +88,7 @@
   (setq org-capture-templates
         '(("t" "Task → inbox" entry (file "inbox.org")
            "* TODO %?\n%U\n" :empty-lines 1)
-          ("n" "Note → inbox" entry (file "inbox.org")
+          ("n" "Note → inbox" entry (file "notes.org")
            "* %?\n%U\n" :empty-lines 1)))
   (setq org-agenda-custom-commands
         '(("n" "Next actions" todo "NEXT")
