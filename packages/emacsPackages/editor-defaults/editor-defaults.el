@@ -30,7 +30,9 @@
    vc-follow-symlinks t
    dired-listing-switches "-laB"
    dired-ls-sorting-switches "-laB"
-   initial-buffer-choice "~/org/projects.org"
+   initial-buffer-choice (lambda ()
+                           (org-agenda nil "n")
+                           (get-buffer org-agenda-buffer-name))
    auth-sources '("~/.authinfo.gpg"))
 
   (require 'savehist)
