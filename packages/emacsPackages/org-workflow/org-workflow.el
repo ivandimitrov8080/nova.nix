@@ -69,6 +69,7 @@
         org-hide-emphasis-markers t
         org-pretty-entities t
         org-pretty-entities-include-sub-superscripts nil
+        org-default-notes-file (file-name-concat org-directory "notes.org")
         org-ellipsis "  ...")
 
   (setq org-agenda-files (mapcar
@@ -79,7 +80,7 @@
         org-log-done 'time
         org-log-refile 'time
         org-log-into-drawer t
-        org-refile-targets '((org-agenda-files :maxlevel . 6))
+        org-refile-targets '((org-agenda-files :maxlevel . 6) (org-default-notes-file :maxlevel . 1))
         org-refile-use-outline-path 'file
         org-outline-path-complete-in-steps nil
         org-refile-allow-creating-parent-nodes 'confirm
