@@ -12,6 +12,7 @@
 (require 'olivetti)
 (require 'valign)
 (require 'org-modern)
+(require 'org-super-agenda)
 (require 'org-appear)
 (require 'mixed-pitch)
 (require 'markdown-mode)
@@ -85,6 +86,7 @@
         org-outline-path-complete-in-steps nil
         org-refile-allow-creating-parent-nodes 'confirm
         org-agenda-span 'month
+        org-super-agenda-groups '((:auto-parent t :auto-group t))
         org-archive-location (file-name-concat org-directory "archive.org::* Archived"))
   (setq org-capture-templates
         '(("t" "Task → inbox" entry (file "inbox.org")
@@ -128,6 +130,7 @@
 
   (add-hook 'org-mode-hook #'org-modern-mode)
   (add-hook 'org-agenda-finalize-hook #'org-modern-agenda)
+  (add-hook 'org-agenda-finalize-hook #'org-super-agenda-mode)
   (setq org-modern-star 'replace
         org-modern-hide-stars 'leading
         org-modern-todo t
@@ -136,6 +139,9 @@
         org-modern-priority t
         org-modern-keyword t
         org-modern-block-name nil
+        org-modern-todo-faces '(("TODO"    :foreground "#89b4fa" :weight bold)  ; blue
+                                ("NEXT"    :foreground "#a6e3a1" :weight bold)  ; green
+                                ("WAITING" :foreground "#fab387" :weight bold))
         org-modern-list '((43 . "•") (45 . "–") (42 . "•"))
         org-modern-checkbox '((?X . "☑") (?- . "◐") (?\s . "☐")))
 

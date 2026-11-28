@@ -2,6 +2,7 @@
   trivialBuild,
   org,
   org-modern,
+  org-super-agenda,
   valign,
   org-appear,
   mixed-pitch,
@@ -20,6 +21,7 @@ trivialBuild {
   packageRequires = [
     org
     org-modern
+    org-super-agenda
     valign
     org-appear
     mixed-pitch
