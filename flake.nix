@@ -25,54 +25,27 @@
     inputs@{ nixpkgs, ... }:
     let
       system = "x86_64-linux";
-      docsConfig = nixpkgs.lib.nixosSystem {
-        modules = [
-          inputs.configuration.nixosModules.default
-          inputs.home-manager.nixosModules.default
-          { nixpkgs.hostPlatform = "x86_64-linux"; }
-        ];
-      };
-      docsNixos = docsConfig.config.system.build.manual.optionsJSON;
-      novaOverlay = import ./overlay.nix { inherit inputs docsNixos; };
       pkgs = import nixpkgs {
         inherit system;
         overlays = [
           inputs.emacs-overlay.overlays.default
           inputs.configuration.overlays.default
-          novaOverlay
+          inputs.self.overlays.default
         ];
       };
-
       host = nixpkgs.lib.nixosSystem {
         specialArgs = { inherit inputs; };
         modules = [
-          inputs.configuration.nixosModules.default
-          inputs.home-manager.nixosModules.default
-          ./host.nix
-          (import ./rest.nix { inherit inputs; })
-          (import ./machine.nix { inherit inputs; })
-          {
-            nixpkgs = {
-              hostPlatform = "x86_64-linux";
-              overlays = [
-                inputs.emacs-overlay.overlays.default
-                inputs.configuration.overlays.default
-                novaOverlay
-              ];
-            };
-            nix.registry = {
-              self.flake = inputs.self;
-              nixpkgs.flake = inputs.nixpkgs;
-              p.flake = inputs.nixpkgs;
-            };
-          }
+          ./configuration.nix
         ];
       };
+      docsNixos = host.config.system.build.manual.optionsJSON;
     in
     {
       inherit (inputs) self;
       nixosConfigurations.default = host;
       nixosConfigurations.nova = host;
+      overlays.default = import ./overlay.nix { inherit inputs docsNixos; };
       packages.x86_64-linux.emacs = pkgs.emacs-custom;
       packages.x86_64-linux.neomacs = pkgs.neomacs;
       packages.x86_64-linux.polars = pkgs.nushellPlugins.polars;
