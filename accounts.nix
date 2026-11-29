@@ -175,6 +175,7 @@
               "vanillaforums.email"
               "torre.ai"
               "audn.ai"
+              "news.aegeanair.com"
             ];
             emails = [
               "justin.ho.1124@gmail.com"
