@@ -9,6 +9,7 @@
 (require 'org-capture)
 (require 'org-tempo)
 (require 'org-habit)
+(require 'org-clock)
 (require 'olivetti)
 (require 'valign)
 (require 'org-modern)
@@ -92,6 +93,8 @@
                                    (search . " %i "))
         org-super-agenda-groups '((:auto-parent t :auto-group t))
         org-archive-location (file-name-concat org-directory "archive.org::* Archived"))
+  (setq org-clock-persist t)
+  (org-clock-persistence-insinuate)
   (setq org-capture-templates
         '(("t" "Task → inbox" entry (file "inbox.org")
            "* TODO %?\n%U\n" :empty-lines 1)
