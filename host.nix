@@ -23,9 +23,11 @@
       };
     };
 
+  };
+  custom = {
     dns = {
       servers = [ "10.0.0.1" ];
-      egress.restrict = true;
+      killswitch.enable = true;
     };
   };
 }
