@@ -1,18 +1,15 @@
 {
   inputs,
-  docsNixos,
 }:
 final: prev:
 let
   inherit (final) callPackage lib;
-  emacsSrc = ./packages/emacs;
-  emacsPackagesSrc = ./packages/emacsPackages;
 in
 {
   which-key = callPackage ./packages/which-key { };
   web4ai = inputs.web4ai.packages.${prev.stdenv.hostPlatform.system}.default;
-  emacs-custom = callPackage emacsSrc { inherit inputs; };
-  neomacs = callPackage emacsSrc {
+  emacs-custom = callPackage ./packages/emacs { inherit inputs; };
+  neomacs = callPackage ./packages/emacs {
     inherit inputs;
     emacs-unstable-pgtk =
       inputs.neomacs.packages.${prev.stdenv.hostPlatform.system}.default.overrideAttrs
@@ -31,7 +28,7 @@ in
     emacs:
     (prev.emacsPackagesFor emacs).overrideScope (
       final: prev:
-      import emacsPackagesSrc {
+      import ./packages/emacsPackages {
         inherit
           final
           prev
@@ -39,5 +36,15 @@ in
           ;
       }
     );
-  docs-nixos = docsNixos;
+  optionsJsonNixos = inputs.self.nixosConfigurations.default.config.system.build.manual.optionsJSON;
+  optionsJsonHomeManager = inputs.home-manager.packages.${prev.stdenv.hostPlatform.system}.docs-json;
+  optionsJsonEmacs =
+  prev.runCommand "nix-options-json" { } ''
+    mkdir -p $out/share/emacs/site-lisp/options
+    cp "$(find ${final.optionsJsonNixos} -name options.json -print -quit)" \
+       $out/share/emacs/site-lisp/options/nixos-options.json
+    cp "$(find ${final.optionsJsonHomeManager} -name options.json -print -quit)" \
+       $out/share/emacs/site-lisp/options/home-manager-options.json
+  '';
+
 }

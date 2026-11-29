@@ -440,8 +440,8 @@ PROMPT is the full text comint would otherwise show in the minibuffer."
 
 (auto-image-file-mode 1)
 
-(setq vertico-nixos-options-file (getenv "OPTIONS_JSON_NIXOS"))
-(setq vertico-nixos-options-home-manager-file (getenv "OPTIONS_JSON_HOME_MANAGER"))
+(setq vertico-nixos-options-file (locate-file "nixos-options.json" load-path '("")))
+(setq vertico-nixos-options-home-manager-file (locate-file "home-manager-options.json" load-path '("")))
 (global-set-key (kbd "C-c n") 'vertico-nixos-options)
 (global-set-key (kbd "C-c h") 'vertico-home-manager-options)
 

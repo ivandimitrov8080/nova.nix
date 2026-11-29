@@ -39,15 +39,15 @@
           ./configuration.nix
         ];
       };
-      docsNixos = host.config.system.build.manual.optionsJSON;
     in
     {
       inherit (inputs) self;
       nixosConfigurations.default = host;
       nixosConfigurations.nova = host;
-      overlays.default = import ./overlay.nix { inherit inputs docsNixos; };
+      overlays.default = import ./overlay.nix { inherit inputs; };
       packages.x86_64-linux.emacs = pkgs.emacs-custom;
       packages.x86_64-linux.neomacs = pkgs.neomacs;
       packages.x86_64-linux.polars = pkgs.nushellPlugins.polars;
+      packages.x86_64-linux.options = pkgs.optionsJsonNixos;
     };
 }

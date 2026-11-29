@@ -39,6 +39,7 @@
   tree,
   openssh,
   ddgr,
+  optionsJsonEmacs,
   ...
 }:
 emacsWithPackagesFromUsePackage {
@@ -198,5 +199,6 @@ emacsWithPackagesFromUsePackage {
           bg
         ]
       ))
+      optionsJsonEmacs
     ];
 }
