@@ -104,7 +104,6 @@ in
     users.ivand = { config, ... }: {
       imports = [
         ./accounts.nix
-        (import ./desktop.nix { inherit inputs; })
         inputs.catppuccin.homeModules.catppuccin
         inputs.configuration.homeManagerModules.default
       ];
