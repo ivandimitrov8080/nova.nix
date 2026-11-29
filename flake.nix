@@ -48,7 +48,7 @@
         modules = [
           inputs.configuration.nixosModules.default
           inputs.home-manager.nixosModules.default
-          (import ./host.nix { inherit inputs; })
+          ./host.nix
           (import ./rest.nix { inherit inputs; })
           (import ./machine.nix { inherit inputs; })
           {
