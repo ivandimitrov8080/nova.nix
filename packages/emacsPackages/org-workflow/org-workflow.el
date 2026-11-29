@@ -77,7 +77,7 @@
                           (apply-partially #'file-name-concat org-directory)
                           '("inbox.org" "projects.org"))
         org-todo-keywords '((sequence "TODO(t)" "NEXT(n)" "WAITING(w@)" "|" "DONE(d)" "CANCELLED(c@)"))
-        org-stuck-projects '("+LEVEL=2/-DONE" ("NEXT") nil "")
+        org-stuck-projects '("+LEVEL=1/-DONE" ("NEXT") nil "")
         org-log-done 'time
         org-log-refile 'time
         org-log-into-drawer t
@@ -86,10 +86,10 @@
         org-outline-path-complete-in-steps nil
         org-refile-allow-creating-parent-nodes 'confirm
         org-agenda-span 'month
-        org-agenda-prefix-format '((agenda . " %i %-12:c%?-12t% s")
+        org-agenda-prefix-format '((agenda . " %i ")
                                    (todo . " %i ")
-                                   (tags . " %i %-12:c")
-                                   (search . " %i %-12:c"))
+                                   (tags . " %i ")
+                                   (search . " %i "))
         org-super-agenda-groups '((:auto-parent t :auto-group t))
         org-archive-location (file-name-concat org-directory "archive.org::* Archived"))
   (setq org-capture-templates
