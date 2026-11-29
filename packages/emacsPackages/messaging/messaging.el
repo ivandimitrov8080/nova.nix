@@ -19,6 +19,21 @@
         (ignore-errors
           (telega-root-next-match-p 'is-known 1))))))
 
+(defun ement-yank-media-image (mime data)
+  "Send clipboard image DATA (MIME) as an image in the current ement room."
+  (let* ((ext (pcase (symbol-name mime)
+                ("image/png"  ".png")
+                ("image/jpeg" ".jpg")
+                ("image/gif"  ".gif")
+                ("image/webp" ".webp")
+                (_            ".png")))
+         (file (make-temp-file "ement-clipboard-" nil ext)))
+    (with-temp-file file
+      (set-buffer-multibyte nil)
+      (insert data))
+    (ement-room-send-image file (file-name-nondirectory file)
+                           ement-room ement-session)))
+
 (defun ement ()
   "Connect to ement."
   (interactive)
@@ -29,6 +44,12 @@
 
 (defun messaging-init ()
   "Configure mail and messaging."
+  (add-hook 'ement-room-mode-hook
+            (lambda ()
+              (yank-media-handler '("image/png" "image/jpeg" "image/gif" "image/webp")
+                                  #'ement-yank-media-image)))
+  (with-eval-after-load 'ement-room
+    (define-key ement-room-mode-map (kbd "C-c C-v") #'yank-media))
   (require 'notmuch)
   (setq notmuch-crypto-process-mime t
         notmuch-hello-auto-refresh t
