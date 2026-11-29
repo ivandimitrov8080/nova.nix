@@ -1,11 +1,202 @@
 {
   emacs-unstable-pgtk,
   emacsWithPackagesFromUsePackage,
+  pass,
+  sops,
+  coreutils,
+  findutils,
+  git,
+  bash,
+  ripgrep,
+  gnugrep,
+  aspellWithDicts,
+  agda,
+  ghc,
+  python3,
+  nixd,
+  elmPackages,
+  haskell-language-server,
+  typescript-language-server,
+  vscode-html-languageserver,
+  vscode-css-languageserver,
+  nushell,
+  tinymist,
+  taplo,
+  typst,
+  rust-analyzer,
+  pyright,
+  mpv,
+  exiftool,
+  notmuch,
+  msmtp,
+  libwebp,
+  direnv,
+  nixfmt,
+  pandoc,
+  discount,
+  nix,
+  askpass,
+  tree,
+  openssh,
+  ddgr,
   ...
 }:
 emacsWithPackagesFromUsePackage {
   config = ./emacs.el;
   defaultInitFile = true;
   package = emacs-unstable-pgtk;
-  extraEmacsPackages = epkgs: map (name: epkgs.${name}) (import ../emacsPackages/domains.nix);
+  extraEmacsPackages =
+    epkgs: with epkgs; [
+      epkgs.pass
+      epkgs.sops
+      epkgs.direnv
+      epkgs.ddgr
+      epkgs.notmuch
+      company
+      flycheck
+      flycheck-aspell
+      fancy-compilation
+      tree-sitter
+      projectile
+      dired-quick-sort
+      vterm
+      which-key
+      vertico
+      orderless
+      marginalia
+      consult
+      helpful
+      magit
+      forge
+      diff-hl
+      nix-mode
+      nix-ts-mode
+      rust-mode
+      elm-mode
+      haskell-ts-mode
+      nushell-mode
+      typst-ts-mode
+      markdown-mode
+      yaml-mode
+      agda2-mode
+      eglot
+      company
+      treesit-grammars.with-all-grammars
+      gptel
+      gptel-agent
+      mcp
+      emms
+      transmission
+      telega
+      ement
+      nixos-options
+      vertico-nixos-options
+      org
+      org-modern
+      org-super-agenda
+      valign
+      org-appear
+      mixed-pitch
+      olivetti
+      ob-nix
+      org-caldav
+      markdown-mode
+      htmlize
+      elfeed
+      multiple-cursors
+      expand-region
+      smartparens
+      undo-tree
+      elsqlite
+      rainbow-delimiters
+      aggressive-indent
+      catppuccin-theme
+      nerd-icons
+      nerd-icons-xref
+      nerd-icons-dired
+      nerd-icons-completion
+      nerd-icons-ibuffer
+      doom-modeline
+      inhibit-mouse
+      org
+      request
+      xterm-color
+
+      # binaries
+      askpass
+      tree
+      openssh
+      ddgr
+      pandoc
+      discount
+      bash
+      nix
+      notmuch
+      msmtp
+      libwebp
+      mpv
+      exiftool
+      libwebp
+      pass
+      sops
+      coreutils
+      findutils
+      git
+      bash
+      ripgrep
+      gnugrep
+      nixd
+      elmPackages.elm-language-server
+      elmPackages.elm-format
+      haskell-language-server
+      typescript-language-server
+      vscode-html-languageserver
+      vscode-css-languageserver
+      nushell
+      tinymist
+      taplo
+      typst
+      rust-analyzer
+      pyright
+      direnv
+      nixfmt
+      (agda.withPackages (
+        p: with p; [
+          standard-library
+          cubical
+        ]
+      ))
+      (ghc.withPackages (
+        hp: with hp; [
+          notmuch
+          mime
+          hp.pandoc
+          zlib
+          Glob
+          extra
+          tar
+        ]
+      ))
+      (python3.withPackages (
+        ps: with ps; [
+          epc
+          networkx
+          pygments
+          grep-ast
+          diskcache
+          tiktoken
+          tqdm
+          gitignore-parser
+          scipy
+          litellm
+          orjson
+        ]
+      ))
+      (aspellWithDicts (
+        d: with d; [
+          en
+          bg
+        ]
+      ))
+    ];
 }

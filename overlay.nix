@@ -5,7 +5,6 @@
 final: prev:
 let
   inherit (final) callPackage lib;
-  pkgs = final;
   emacsSrc = ./packages/emacs;
   emacsPackagesSrc = ./packages/emacsPackages;
 in
@@ -37,7 +36,6 @@ in
           final
           prev
           lib
-          pkgs
           ;
       }
     );
