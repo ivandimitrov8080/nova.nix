@@ -22,11 +22,11 @@
     },
     "configuration": {
       "locked": {
-        "lastModified": 1795969003,
-        "narHash": "sha256-ewVz6HeoHwftJOxRoSGdFGvItwSxHP97qC17N6kO8DA=",
+        "lastModified": 1795987722,
+        "narHash": "sha256-LXwodhCB++zdtYC8OxOWBqG+SBg0KDoSOfTMpBVkkNo=",
         "ref": "refs/heads/master",
-        "rev": "2bf65375d5b4c8e3832d0b4e589a683e577a67c9",
-        "revCount": 1522,
+        "rev": "12b9c8a1ad61d2051fba76db3c6fa6d42b9a0f8d",
+        "revCount": 1523,
         "type": "git",
         "url": "git://idimitrov.dev/configuration.nix"
       },
@@ -125,11 +125,11 @@
         "nixpkgs-stable": "nixpkgs-stable"
       },
       "locked": {
-        "lastModified": 1795850262,
-        "narHash": "sha256-GvQQ+GXuLGWjpDxr9bP4D4QKksLutCa5F1g8JqTNPEQ=",
+        "lastModified": 1796021741,
+        "narHash": "sha256-wVKRygkglnL36qCklFn2QxLNzCB3GudKURU1E7Ublg0=",
         "owner": "nix-community",
         "repo": "emacs-overlay",
-        "rev": "0a34f1e1afa9308f294859e7f9cf86b0908dce85",
+        "rev": "e13c4a64f3fde141b3063e4a75ed8950c1c53745",
         "type": "github"
       },
       "original": {
@@ -292,11 +292,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1795865033,
-        "narHash": "sha256-yWy89SavjcyOyS+BdQBwv8697IzAEeA9Zibx1pHmMkY=",
+        "lastModified": 1796047554,
+        "narHash": "sha256-7+7V+ysx+x24IGydEmyAiompguMZ8nj/EBqdgCktA24=",
         "owner": "eval-exec",
         "repo": "neomacs",
-        "rev": "68f27c87b7e78fdea4f5995d8fce39bf9a0501e7",
+        "rev": "02f89979b607319f2b742c3b8d85e269883c2853",
         "type": "github"
       },
       "original": {
@@ -415,11 +415,11 @@
     },
     "nixpkgs-stable": {
       "locked": {
-        "lastModified": 1795502373,
-        "narHash": "sha256-CiSQ3/bsP5gXG2SQzOgwhqwl9MkBRhQQqJd3YmpaYL4=",
+        "lastModified": 1795963614,
+        "narHash": "sha256-n1a5xx+EsopmJXtW7iCKm/ZdWxndx4FJT8ZFpGbvkXo=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "5b31ff946309736077f0c4ee23bb85d0a0a1c181",
+        "rev": "9aa1957a97793db1ac0df0b9f6a9d1da286a24f9",
         "type": "github"
       },
       "original": {
@@ -447,11 +447,11 @@
     },
     "nixpkgs_3": {
       "locked": {
-        "lastModified": 1795546490,
-        "narHash": "sha256-fD1nLSQM8tFob51/thCOr49JIAIjoqybAY27/+hwZQI=",
+        "lastModified": 1795911899,
+        "narHash": "sha256-OKvZpNQnLc24N/vuklyiHDYmFT4ZQRb5b3Rovh1/Hkg=",
         "ref": "nixos-unstable",
-        "rev": "58d0d3e9d527ca7263be6a45d1f86eacdc700dab",
-        "revCount": 1129576,
+        "rev": "e713fda5ec9fad59317d86214b1ee646a11896ea",
+        "revCount": 1132319,
         "type": "git",
         "url": "git://idimitrov.dev/nixpkgs"
       },
@@ -752,11 +752,11 @@
         "uv2nix": "uv2nix_2"
       },
       "locked": {
-        "lastModified": 1795857485,
-        "narHash": "sha256-K5xAPAr6ui64alh4BbE2HZp0D1tnfwRbovMEEnTW638=",
+        "lastModified": 1796033243,
+        "narHash": "sha256-9QBfnjHVsZd7TTbbJuWeDMCLRGwKu/DYY425kQgtgJ0=",
         "owner": "ivandimitrov8080",
         "repo": "web4ai",
-        "rev": "e8b7c074efb47226bc503d8bc6b32149f0080c57",
+        "rev": "9edbf6fe5a7b3db6b2078f6e69080df08f706904",
         "type": "github"
       },
       "original": {
