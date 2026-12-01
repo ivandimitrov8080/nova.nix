@@ -541,6 +541,7 @@ PROMPT is the full text comint would otherwise show in the minibuffer."
          "* %?\n%U\n" :empty-lines 1)))
 (setq org-agenda-custom-commands
       '(("n" "Next actions" todo "NEXT")
+        ("N" "Next actions (All)" todo "")
         ("i" "Inbox — process me" alltodo ""
          ((org-agenda-files (list org-agenda-inbox))))
         ("R" "Review"
