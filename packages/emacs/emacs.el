@@ -284,10 +284,19 @@ PROMPT is the full text comint would otherwise show in the minibuffer."
     (call-interactively #'find-file)
     (when (zerop (buffer-size))
       (insert "* "))
+    (add-hook 'gptel-post-response-functions #'deepseek--save-after-response nil t)))
+
+(defun gptel--maybe-enable ()
+  "Enable gptel if buffer is a file in the save dir."
+  (when (and buffer-file-name
+             (file-in-directory-p buffer-file-name gptel-sessions-dir))
+    (when (zerop (buffer-size)) (insert "* ") (set-buffer-modified-p nil))
     (gptel-mode 1)
     (auto-save-mode -1)
-    (undo-tree-mode -1)
-    (add-hook 'gptel-post-response-functions #'deepseek--save-after-response nil t)))
+    (undo-tree-mode -1)))
+
+(add-hook 'find-file-hook #'gptel--maybe-enable)
+
 (gptel-make-deepseek "DeepSeek"
   :stream t
   :key (lambda () (password-store-get-cached "dev/deepseek.com/key")))
