@@ -157,7 +157,7 @@ PROMPT is the full text comint would otherwise show in the minibuffer."
                         (apply orig args))))
 
 (add-hook 'prog-mode-hook 'company-mode)
-(setq company-idle-delay 0.3
+(setq company-idle-delay 0.8
       company-minimum-prefix-length 2
       company-tooltip-align-annotations t
       company-tooltip-flip-when-above t
