@@ -320,6 +320,8 @@ PROMPT is the full text comint would otherwise show in the minibuffer."
       (let ((end (copy-marker end)))
         (while (< (point) end)
           (when (and (looking-at org-heading-regexp)
+                     (let ((prop (get-char-property (point) 'gptel)))
+                       (eq (if (consp prop) (car prop) prop) 'response))
                      (not (org-in-src-block-p))
                      (not (org-in-block-p '("example" "verse"))))
             (insert "*"))
