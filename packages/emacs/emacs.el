@@ -301,8 +301,22 @@ PROMPT is the full text comint would otherwise show in the minibuffer."
 (add-hook 'gptel-mode-hook 'company-mode)
 (setf (alist-get 'default gptel-directives)
       "You write about the conceptual ideas behind questions rather than explaining the details unless asked. Your answers are short and to the point without adding extra information while keeping them full."
-      (alist-get 'org-mode gptel-prompt-prefix-alist) "* "
-      (alist-get 'org-mode gptel-response-prefix-alist) "** \n")
+      (alist-get 'org-mode gptel-prompt-prefix-alist) "* ")
+
+(defun gptel-demote-response (beg end)
+  "Prepend one level of stars to Org headings in the gptel response from BEG to END."
+  (when (and (derived-mode-p 'org-mode) (< beg end))
+    (save-excursion
+      (goto-char beg)
+      (let ((end (copy-marker end)))
+        (while (< (point) end)
+          (when (and (looking-at org-heading-regexp)
+                     (not (org-in-src-block-p))
+                     (not (org-in-block-p '("example" "verse"))))
+            (insert "*"))
+          (forward-line 1))))))
+
+(add-hook 'gptel-post-response-functions #'gptel-demote-response)
 
 (add-hook 'after-init-hook
           (lambda ()
