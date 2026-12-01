@@ -752,11 +752,11 @@
         "uv2nix": "uv2nix_2"
       },
       "locked": {
-        "lastModified": 1796148891,
-        "narHash": "sha256-98tLf950+AQJlakwCETyR7EW6G66f1SLX2L24fgYmD8=",
+        "lastModified": 1796151013,
+        "narHash": "sha256-0wAL//Z+0qi6SKTc2jdj2oxqCOTpCQuasPOn5bcVvtM=",
         "owner": "ivandimitrov8080",
         "repo": "web4ai",
-        "rev": "6b09c3359950384ce7f313941528443b3805e5f3",
+        "rev": "9f58a1d4b90eb467c00b941e48f36d1264d317dc",
         "type": "github"
       },
       "original": {
