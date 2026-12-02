@@ -537,6 +537,7 @@ PROMPT is the full text comint would otherwise show in the minibuffer."
       org-outline-path-complete-in-steps nil
       org-refile-allow-creating-parent-nodes 'confirm
       org-agenda-span 'month
+      org-agenda-overriding-header ""
       org-agenda-prefix-format '((agenda . " %i ")
                                  (todo . " %i ")
                                  (tags . " %i ")
