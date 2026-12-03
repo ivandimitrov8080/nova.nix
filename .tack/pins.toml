@@ -25,7 +25,8 @@ nixpkgs = "nixpkgs"
 # alice = "ssh-ed25519 AAAA..."
 
 # default fetch_mode for fetch pins ("eval" or "build")
-# [tack]
+[tack]
+recomposable = true
 # fetch_mode = "build"
 # type = "fetch"
 
