@@ -356,7 +356,10 @@ in
       ];
     };
   };
-  programs.java.enable = true;
+  programs = {
+    java.enable = true;
+    tack.enable = true;
+  };
   system.stateVersion = "26.05";
   custom = {
     wireguard = {
