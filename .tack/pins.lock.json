@@ -1,1 +1,84 @@
-{}
+{
+  "$declared": {
+    "catppuccin": "github:catppuccin/nix",
+    "configuration": "github:ivandimitrov8080/configuration.nix",
+    "disko": "github:nix-community/disko/latest",
+    "emacs-overlay": "github:nix-community/emacs-overlay",
+    "home-manager": "github:nix-community/home-manager",
+    "neomacs": "github:eval-exec/neomacs",
+    "nixpkgs": "github:NixOS/nixpkgs/nixos-unstable",
+    "web4ai": "github:ivandimitrov8080/web4ai"
+  },
+  "catppuccin": {
+    "type": "github",
+    "owner": "catppuccin",
+    "repo": "nix",
+    "rev": "0a5b8d17532c17b5fad342bd2834584ed46889fc",
+    "narHash": "sha256-Gqh1WHCFPExWbKiT45sMaurf/CB5qglzhrKufqkl+jk=",
+    "lastModified": 1796115510,
+    "public": true
+  },
+  "configuration": {
+    "type": "github",
+    "owner": "ivandimitrov8080",
+    "repo": "configuration.nix",
+    "rev": "12b9c8a1ad61d2051fba76db3c6fa6d42b9a0f8d",
+    "narHash": "sha256-LXwodhCB++zdtYC8OxOWBqG+SBg0KDoSOfTMpBVkkNo=",
+    "lastModified": 1795987722,
+    "public": true
+  },
+  "disko": {
+    "type": "github",
+    "owner": "nix-community",
+    "repo": "disko",
+    "rev": "de5708739256238fb912c62f03988815db89ec9a",
+    "narHash": "sha256-CNzzBsRhq7gg4BMBuTDObiWDH/rFYHEuDRVOwCcwXw4=",
+    "lastModified": 1768920986,
+    "public": true
+  },
+  "emacs-overlay": {
+    "type": "github",
+    "owner": "nix-community",
+    "repo": "emacs-overlay",
+    "rev": "2568b95f46c243b2ffb6cd48c8f5f70284d02b6b",
+    "narHash": "sha256-tc+8x7zRb+FsdXtrMsxxzPWIT1r/UCZINW+Rh/STkIQ=",
+    "lastModified": 1796225253,
+    "public": true
+  },
+  "home-manager": {
+    "type": "github",
+    "owner": "nix-community",
+    "repo": "home-manager",
+    "rev": "782454e2b534532bf0dfbd23227cd9c98a7a7f28",
+    "narHash": "sha256-iWVYnOfaPAyAwOsmObU2mZxdvAm70yruQ+hnThl5syw=",
+    "lastModified": 1796309565,
+    "public": true
+  },
+  "neomacs": {
+    "type": "github",
+    "owner": "eval-exec",
+    "repo": "neomacs",
+    "rev": "6b55f11c8bb91d5eb2dea439e0ccafac01099700",
+    "narHash": "sha256-3zyFSVlHyX4ISS/WUX+r8bDq8uLk9ylxiABQRmk+KHk=",
+    "lastModified": 1796312087,
+    "public": true
+  },
+  "nixpkgs": {
+    "type": "github",
+    "owner": "NixOS",
+    "repo": "nixpkgs",
+    "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
+    "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
+    "lastModified": 1796087880,
+    "public": true
+  },
+  "web4ai": {
+    "type": "github",
+    "owner": "ivandimitrov8080",
+    "repo": "web4ai",
+    "rev": "4b0a9cd2d0de483c9dea85add2bf1de7b463bc72",
+    "narHash": "sha256-TFZ4RNUW8d9WK4kpeJ2T0K3sYx/tTI67J8xarsqVfgk=",
+    "lastModified": 1796200144,
+    "public": true
+  }
+}

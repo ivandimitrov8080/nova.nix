@@ -11,7 +11,7 @@
 # all_follow maps input names at every depth to the top-level pin they follow
 # opt out per-input with exclude_follow, scope with flake: or tack:
 [all_follow]
-# nixpkgs = "nixpkgs"
+nixpkgs = "nixpkgs"
 # nixpkgs = ["nixpkgs-stable", "nixpkgs-unstable"]
 
 # recursively omit selected upstream inputs from every top-level pin
@@ -60,35 +60,23 @@
 [inputs.catppuccin]
 url = "github:catppuccin/nix"
 
-[inputs.catppuccin.follows]
-nixpkgs = "nixpkgs"
-
 [inputs.configuration]
-url = "git://idimitrov.dev/configuration.nix"
+url = "github:ivandimitrov8080/configuration.nix"
 
 [inputs.disko]
 url = "github:nix-community/disko/latest"
 
-[inputs.disko.follows]
-nixpkgs = "nixpkgs"
-
 [inputs.emacs-overlay]
 url = "github:nix-community/emacs-overlay"
 
-[inputs.emacs-overlay.follows]
-nixpkgs = "nixpkgs"
-
 [inputs.home-manager]
 url = "github:nix-community/home-manager"
-
-[inputs.home-manager.follows]
-nixpkgs = "nixpkgs"
 
 [inputs.neomacs]
 url = "github:eval-exec/neomacs"
 
 [inputs.nixpkgs]
-url = "git://idimitrov.dev/nixpkgs?ref=nixos-unstable"
+url = "github:NixOS/nixpkgs/nixos-unstable"
 
 [inputs.web4ai]
 url = "github:ivandimitrov8080/web4ai"
