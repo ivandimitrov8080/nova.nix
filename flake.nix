@@ -24,6 +24,7 @@
   outputs =
     inputs@{ nixpkgs, ... }:
     let
+      tack = import ./.tack {};
       system = "x86_64-linux";
       pkgs = import nixpkgs {
         inherit system;
