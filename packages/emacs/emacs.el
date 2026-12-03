@@ -618,6 +618,17 @@ PROMPT is the full text comint would otherwise show in the minibuffer."
       org-src-preserve-indentation t
       haskell-process-type 'ghci)
 
+(defun publish-plan ()
+  "Export `org-agenda-projects' to ~/var/plan/index.html, then rsync it to vps."
+  (interactive)
+  (let ((dir  (expand-file-name "~/var/plan/"))
+        (file (expand-file-name "~/var/plan/index.html")))
+    (make-directory dir t)
+    (with-current-buffer (find-file-noselect org-agenda-projects)
+      (org-export-to-file 'html file))
+    (call-process "rsync" nil nil nil "-a" "--delete" dir "vpsfree-ivand:/var/plan/")
+    (message "publish-plan: %s → vps:/var/plan/" file)))
+
 (setq elfeed-feeds
       '(("https://www.youtube.com/feeds/videos.xml?channel_id=UCODHrzPMGbNv67e84WDZhQQ" yt fern)
         ("https://www.youtube.com/feeds/videos.xml?channel_id=UC7YOGHUfC1Tb6E4pudI9STA" yt mentaloutlaw)
