@@ -523,7 +523,7 @@ PROMPT is the full text comint would otherwise show in the minibuffer."
 (setq org-agenda-files (mapcar
                         (apply-partially #'file-name-concat org-directory)
                         '("inbox.org" "projects.org"))
-      org-todo-keywords '((sequence "TODO(t)" "NEXT(n)" "WAITING(w@)" "|" "DONE(d)" "CANCELLED(c@)"))
+      org-todo-keywords '((sequence "NEXT(n)" "TODO(t)" "WAITING(w@)" "|" "DONE(d)" "CANCELLED(c@)"))
       org-stuck-projects '("+LEVEL=1/-DONE" ("NEXT") nil "")
       org-log-done 'time
       org-log-refile 'time
@@ -540,6 +540,17 @@ PROMPT is the full text comint would otherwise show in the minibuffer."
                                  (search . " %i "))
       org-super-agenda-groups '((:auto-parent t :auto-group t))
       org-archive-location (file-name-concat org-directory "archive.org::* Archived"))
+
+(defun org-sort-all ()
+  "Call `org-sort-entries' with ?o on every entry in the buffer."
+  (interactive)
+  (let (markers)
+    (org-map-entries (lambda () (push (point-marker) markers)) nil 'file)
+    (dolist (m (sort markers (lambda (a b) (> (marker-position a) (marker-position b)))))
+      (goto-char m)
+      (ignore-errors (org-sort-entries nil ?o))
+      (set-marker m nil))))
+
 (setq org-clock-persist t)
 (org-clock-persistence-insinuate)
 (setq org-capture-templates
