@@ -3,6 +3,7 @@
   self,
   pkgs,
   lib,
+  config,
   ...
 }:
 let
@@ -102,7 +103,7 @@ in
     backupFileExtension = "bak";
     useUserPackages = true;
     useGlobalPkgs = true;
-    users.ivand = { config, ... }: {
+    users.ivand = { osConfig, config, ... }: {
       imports = [
         ./accounts.nix
         inputs.catppuccin.homeModules.catppuccin
@@ -257,7 +258,7 @@ in
       home = {
         username = "ivand";
         homeDirectory = "/home/ivand";
-        stateVersion = "26.11";
+        stateVersion = osConfig.system.nixos.release;
       };
       programs = {
         ssh.settings = {
@@ -361,7 +362,7 @@ in
     java.enable = true;
     tack.enable = true;
   };
-  system.stateVersion = "26.05";
+  system.stateVersion = config.system.nixos.release;
   custom = {
     wireguard = {
       enable = true;
