@@ -4,16 +4,16 @@
     let
       inputs = import ./.tack { };
       system = "x86_64-linux";
-      pkgs = import inputs.nixokgs {
+      pkgs = import inputs.nixpkgs {
         inherit system;
         overlays = [
           inputs.emacs-overlay.overlays.default
           inputs.configuration.overlays.default
-          inputs.self.overlays.default
+          self.overlays.default
         ];
       };
       host = inputs.nixpkgs.lib.nixosSystem {
-        specialArgs = { inherit inputs; };
+        specialArgs = { inherit inputs self; };
         modules = [
           ./configuration.nix
         ];
@@ -23,7 +23,7 @@
       inherit self;
       nixosConfigurations.default = host;
       nixosConfigurations.nova = host;
-      overlays.default = import ./overlay.nix { inherit inputs; };
+      overlays.default = import ./overlay.nix { inherit inputs self; };
       packages.x86_64-linux.emacs = pkgs.emacs-custom;
       packages.x86_64-linux.neomacs = pkgs.neomacs;
       packages.x86_64-linux.polars = pkgs.nushellPlugins.polars;

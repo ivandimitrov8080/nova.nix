@@ -1,5 +1,6 @@
 {
   inputs,
+  self,
 }:
 final: prev:
 let
@@ -36,7 +37,7 @@ in
           ;
       }
     );
-  optionsJsonNixos = inputs.self.nixosConfigurations.default.config.system.build.manual.optionsJSON;
+  optionsJsonNixos = self.nixosConfigurations.default.config.system.build.manual.optionsJSON;
   optionsJsonHomeManager = inputs.home-manager.packages.${prev.stdenv.hostPlatform.system}.docs-json;
   optionsJsonEmacs =
   prev.runCommand "nix-options-json" { } ''

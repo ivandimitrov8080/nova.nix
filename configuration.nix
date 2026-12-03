@@ -1,5 +1,6 @@
 {
   inputs,
+  self,
   pkgs,
   lib,
   ...
@@ -77,11 +78,11 @@ in
     overlays = [
       inputs.emacs-overlay.overlays.default
       inputs.configuration.overlays.default
-      inputs.self.overlays.default
+      self.overlays.default
     ];
   };
   nix.registry = {
-    self.flake = inputs.self;
+    self.flake = self;
     nixpkgs.flake = inputs.nixpkgs;
     p.flake = inputs.nixpkgs;
   };
