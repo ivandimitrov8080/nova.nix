@@ -805,7 +805,7 @@ PROMPT is the full text comint would otherwise show in the minibuffer."
 (defun rebuild-vps ()
   "Rebuild vpsfree-ivand."
   (interactive)
-  (compile "askpass | ssh vpsfree-ivand 'cd ~/src/vps.nix; git pull; sudo -S nixos-rebuild switch --flake'"))
+  (compile "askpass | ssh vpsfree-ivand 'cd ~/src/vps.nix; git pull; tack materialize; sudo -S nixos-rebuild switch --flake'"))
 
 ;;; Final setup
 (provide 'emacs)
