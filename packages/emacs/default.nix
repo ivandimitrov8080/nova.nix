@@ -47,7 +47,9 @@ emacsWithPackagesFromUsePackage {
   defaultInitFile = true;
   package = emacs-unstable-pgtk;
   extraEmacsPackages =
-    epkgs: with epkgs; [
+    epkgs:
+    with epkgs;
+    [
       epkgs.pass
       epkgs.sops
       epkgs.direnv
@@ -81,7 +83,6 @@ emacsWithPackagesFromUsePackage {
       yaml-mode
       agda2-mode
       eglot
-      company
       treesit-grammars.with-all-grammars
       gptel
       gptel-agent
@@ -101,7 +102,6 @@ emacsWithPackagesFromUsePackage {
       olivetti
       ob-nix
       org-caldav
-      markdown-mode
       htmlize
       elfeed
       multiple-cursors
@@ -119,7 +119,6 @@ emacsWithPackagesFromUsePackage {
       nerd-icons-ibuffer
       doom-modeline
       inhibit-mouse
-      org
       request
       xterm-color
 
@@ -137,13 +136,11 @@ emacsWithPackagesFromUsePackage {
       libwebp
       mpv
       exiftool
-      libwebp
       pass
       sops
       coreutils
       findutils
       git
-      bash
       ripgrep
       gnugrep
       nixd
@@ -161,6 +158,9 @@ emacsWithPackagesFromUsePackage {
       pyright
       direnv
       nixfmt
+      optionsJsonEmacs
+    ]
+    ++ [
       (agda.withPackages (
         p: with p; [
           standard-library
@@ -199,6 +199,5 @@ emacsWithPackagesFromUsePackage {
           bg
         ]
       ))
-      optionsJsonEmacs
     ];
 }
