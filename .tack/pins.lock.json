@@ -76,9 +76,9 @@
     "type": "github",
     "owner": "ivandimitrov8080",
     "repo": "web4ai",
-    "rev": "ff73cb7a0efde81267cdfc73cc529cb8cc50ca4d",
-    "narHash": "sha256-UTEleP2Yg21hEHE1RLd3804lknF7Gv84uL61w0J37+o=",
-    "lastModified": 1796548801,
+    "rev": "384b3661f893840900c98afa029db91e6ed1157b",
+    "narHash": "sha256-XFig3hxEqr7dCAmaEpzv6sXyEFsqB/PyRPaTMDV0apY=",
+    "lastModified": 1796563938,
     "public": true
   }
 }
