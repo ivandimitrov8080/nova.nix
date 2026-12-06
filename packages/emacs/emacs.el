@@ -470,6 +470,7 @@ PROMPT is the full text comint would otherwise show in the minibuffer."
 (direnv-mode)
 (defvar org-agenda-inbox (file-name-concat org-directory "inbox.org"))
 (defvar org-agenda-projects (file-name-concat org-directory "projects.org"))
+(defvar org-agenda-archive (file-name-concat org-directory "archive.org"))
 
 (defvar org-workflow-inhibit-save nil
   "When non-nil, `org-workflow-save-org-buffers' is a no-op.
@@ -544,7 +545,7 @@ Bind this around loops that touch many entries.")
                                  (tags . " %i ")
                                  (search . " %i "))
       org-super-agenda-groups '((:auto-parent t :auto-group t))
-      org-archive-location (file-name-concat org-directory "archive.org::* Archived"))
+      org-archive-location (concat org-agenda-archive "::* Archived"))
 
 (defun org-sort-all ()
   "Call `org-sort-entries' with ?o on every entry in the buffer."
@@ -652,13 +653,16 @@ Bind this around loops that touch many entries.")
   "Export `org-agenda-projects' to ~/var/plan/index.html, then rsync it to vps."
   (interactive)
   (let ((dir  (expand-file-name "~/var/plan/"))
-        (file (expand-file-name "~/var/plan/index.html")))
+        (index-file (expand-file-name "~/var/plan/index.html"))
+        (archive-file (expand-file-name "~/var/plan/archive.html")))
     (make-directory dir t)
     (with-current-buffer (find-file-noselect org-agenda-projects)
       (org-sort-all)
-      (org-export-to-file 'html file))
+      (org-export-to-file 'html index-file))
+    (with-current-buffer (find-file-noselect org-agenda-archive)
+      (org-export-to-file 'html archive-file))
     (call-process "rsync" nil nil nil "-a" "--delete" dir "vpsfree-ivand:/var/plan/")
-    (message "publish-plan: %s → vps:/var/plan/" file)))
+    (message "publish-plan: %s → vps:/var/plan/" index-file)))
 
 (setq elfeed-feeds
       '(("https://www.youtube.com/feeds/videos.xml?channel_id=UCODHrzPMGbNv67e84WDZhQQ" yt fern)
