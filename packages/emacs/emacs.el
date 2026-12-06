@@ -471,12 +471,17 @@ PROMPT is the full text comint would otherwise show in the minibuffer."
 (defvar org-agenda-inbox (file-name-concat org-directory "inbox.org"))
 (defvar org-agenda-projects (file-name-concat org-directory "projects.org"))
 
+(defvar org-workflow-inhibit-save nil
+  "When non-nil, `org-workflow-save-org-buffers' is a no-op.
+Bind this around loops that touch many entries.")
+
 (defun org-workflow-save-org-buffers (&rest _)
   "Quietly save all Org buffers.  Safe to call from hooks and advice."
-  (let ((inhibit-message t))
-    (condition-case err
-        (org-save-all-org-buffers)
-      (error (message "org-workflow: save failed: %s" (error-message-string err))))))
+  (unless org-workflow-inhibit-save
+    (let ((inhibit-message t))
+      (condition-case err
+          (org-save-all-org-buffers)
+        (error (message "org-workflow: save failed: %s" (error-message-string err)))))))
 
 (defun org-workflow-auto-save-setup ()
   "Configure saving orgmode buffers when TODOs change."
@@ -544,12 +549,26 @@ PROMPT is the full text comint would otherwise show in the minibuffer."
 (defun org-sort-all ()
   "Call `org-sort-entries' with ?o on every entry in the buffer."
   (interactive)
-  (let (markers)
+  (let (markers (org-workflow-inhibit-save t))
     (org-map-entries (lambda () (push (point-marker) markers)) nil 'file)
     (dolist (m (sort markers (lambda (a b) (> (marker-position a) (marker-position b)))))
       (goto-char m)
       (ignore-errors (org-sort-entries nil ?o))
-      (set-marker m nil))))
+      (set-marker m nil))
+    (save-buffer)))
+
+(defun org-archive-all ()
+  "Archive every DONE/CANCELLED entry in `org-agenda-projects'."
+  (interactive)
+  (let ((org-workflow-inhibit-save t))
+    (with-current-buffer (find-file-noselect org-agenda-projects)
+      (dolist (m (delq nil (org-map-entries
+                            (lambda () (and (org-entry-is-done-p) (point-marker)))
+                            nil 'file)))
+        (goto-char m)
+        (org-archive-subtree)
+        (set-marker m nil)
+        (save-buffer)))))
 
 (setq org-clock-persist t)
 (org-clock-persistence-insinuate)
