@@ -7,7 +7,6 @@ let
   inherit (final) callPackage lib;
 in
 {
-  which-key = callPackage ./packages/which-key { };
   web4ai = inputs.web4ai.packages.${prev.stdenv.hostPlatform.system}.default;
   emacs-custom = callPackage ./packages/emacs { inherit inputs; };
   neomacs = callPackage ./packages/emacs {

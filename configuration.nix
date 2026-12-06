@@ -181,6 +181,69 @@ in
         '';
         carapace.enable = true;
         zsh.enable = true;
+        wlr-which-key = {
+          enable = true;
+          settings = {
+            font = "FiraCode Nerd Font Mono";
+            background = "#1e1e2ed0";
+            color = "#cdd6f4";
+            border = "#a6e3a1";
+            separator = " ➜ ";
+            border_width = 2;
+            corner_r = 10;
+            padding = 15;
+            rows_per_column = 5;
+            column_padding = 25;
+            anchor = "center";
+            margin_right = 0;
+            margin_bottom = 0;
+            margin_left = 0;
+            margin_top = 0;
+            menu = [
+              {
+                key = "p";
+                desc = "Power";
+                submenu = [
+                  {
+                    key = "s";
+                    desc = "Sleep";
+                    cmd = "systemctl suspend";
+                  }
+                  {
+                    key = "r";
+                    desc = "Reboot";
+                    cmd = "reboot";
+                  }
+                  {
+                    key = "o";
+                    desc = "Off";
+                    cmd = "poweroff";
+                  }
+                ];
+              }
+              {
+                key = "k";
+                desc = "Kill";
+                cmd = "nu -c 'ps | select pid name | sort-by pid | (to tsv -n | rofi -dmenu -i -p \"kill\") | from tsv -n | get 0.column0 | ^kill $in'";
+              }
+              {
+                key = "K";
+                desc = "Kill!";
+                cmd = "nu -c 'ps | select pid name | sort-by pid | (to tsv -n | rofi -dmenu -i -p \"kill!\") | from tsv -n | get 0.column0 | ^kill -9 $in'";
+              }
+              {
+                key = "v";
+                desc = "Set volume";
+                cmd = "nu -c 'rofi -dmenu -i -p \"Volume %\" | wpctl set-volume @DEFAULT_AUDIO_SINK@ $\"($in)%\"'";
+              }
+              {
+                key = "b";
+                desc = "Set brightness";
+                cmd = "nu -c 'rofi -dmenu -i -p \"Brightness %\" | brightnessctl set $\"($in)%\"'";
+              }
+            ];
+          };
+        };
       };
       services = {
         gpg-agent.enable = true;
@@ -228,7 +291,7 @@ in
       wayland.windowManager.sway = {
         config = {
           keybindings = pkgs.lib.mkOptionDefault {
-            "Mod4+o" = "exec ${pkgs.which-key}/bin/which-key";
+            "Mod4+o" = "exec wlr-which-key";
           };
           startup = [
             { command = "swaymsg workspace 1"; }
