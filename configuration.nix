@@ -241,6 +241,26 @@ in
                 desc = "Set brightness";
                 cmd = "nu -c 'rofi -dmenu -i -p \"Brightness %\" | brightnessctl set $\"($in)%\"'";
               }
+              (
+                let
+                  inherit (builtins) toJSON;
+                  open = [
+                    {
+                      name = "NixOS unstable";
+                      value = "https://github.com/NixOS/nixpkgs/tree/nixos-unstable";
+                    }
+                    {
+                      name = "Noogle";
+                      value = "https://noogle.dev";
+                    }
+                  ];
+                in
+                {
+                  key = "o";
+                  desc = "Open";
+                  cmd = "nu -c '${toJSON open} | (let n = ($in.name | to text | rofi -dmenu -p \"Open\"); $in | where name == $n) | xdg-open ...$in.value'";
+                }
+              )
             ];
           };
         };
