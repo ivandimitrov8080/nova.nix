@@ -1,6 +1,6 @@
 {
-  emacs-unstable-pgtk,
-  emacsWithPackagesFromUsePackage,
+  emacs-pgtk,
+  emacsPackagesFor,
   pass,
   sops,
   coreutils,
@@ -42,162 +42,166 @@
   optionsJsonEmacs,
   ...
 }:
-emacsWithPackagesFromUsePackage {
-  config = ./emacs.el;
-  defaultInitFile = true;
-  package = emacs-unstable-pgtk;
-  extraEmacsPackages =
-    epkgs:
-    with epkgs;
-    [
-      epkgs.pass
-      epkgs.sops
-      epkgs.direnv
-      epkgs.ddgr
-      epkgs.notmuch
-      company
-      flycheck
-      flycheck-aspell
-      fancy-compilation
-      tree-sitter
-      projectile
-      dired-quick-sort
-      vterm
-      which-key
-      vertico
-      orderless
-      marginalia
-      consult
-      helpful
-      magit
-      forge
-      diff-hl
-      nix-mode
-      nix-ts-mode
-      rust-mode
-      elm-mode
-      haskell-ts-mode
-      nushell-mode
-      typst-ts-mode
-      markdown-mode
-      yaml-mode
-      agda2-mode
-      eglot
-      treesit-grammars.with-all-grammars
-      gptel
-      gptel-agent
-      mcp
-      emms
-      transmission
-      telega
-      ement
-      nixos-options
-      vertico-nixos-options
-      org
-      org-modern
-      org-super-agenda
-      valign
-      org-appear
-      mixed-pitch
-      olivetti
-      ob-nix
-      org-caldav
-      htmlize
-      elfeed
-      multiple-cursors
-      expand-region
-      smartparens
-      undo-tree
-      elsqlite
-      rainbow-delimiters
-      aggressive-indent
-      catppuccin-theme
-      nerd-icons
-      nerd-icons-xref
-      nerd-icons-dired
-      nerd-icons-completion
-      nerd-icons-ibuffer
-      doom-modeline
-      inhibit-mouse
-      request
-      xterm-color
+let
+  epkgs = emacsPackagesFor emacs-pgtk;
+  init = emacs-pgtk.pkgs.trivialBuild {
+    pname = "emacs";
+    version = "0.1.0";
+    src = ./default.el;
+    packageRequires =
+      with epkgs;
+      [
+        epkgs.pass
+        epkgs.sops
+        epkgs.direnv
+        epkgs.ddgr
+        epkgs.notmuch
+        company
+        flycheck
+        flycheck-aspell
+        fancy-compilation
+        tree-sitter
+        projectile
+        dired-quick-sort
+        vterm
+        which-key
+        vertico
+        orderless
+        marginalia
+        consult
+        helpful
+        magit
+        forge
+        diff-hl
+        nix-mode
+        nix-ts-mode
+        rust-mode
+        elm-mode
+        haskell-ts-mode
+        nushell-mode
+        typst-ts-mode
+        markdown-mode
+        yaml-mode
+        agda2-mode
+        eglot
+        treesit-grammars.with-all-grammars
+        gptel
+        gptel-agent
+        mcp
+        emms
+        transmission
+        telega
+        ement
+        nixos-options
+        vertico-nixos-options
+        org
+        org-modern
+        org-super-agenda
+        valign
+        org-appear
+        mixed-pitch
+        olivetti
+        ob-nix
+        org-caldav
+        htmlize
+        elfeed
+        multiple-cursors
+        expand-region
+        smartparens
+        undo-tree
+        elsqlite
+        rainbow-delimiters
+        aggressive-indent
+        catppuccin-theme
+        nerd-icons
+        nerd-icons-xref
+        nerd-icons-dired
+        nerd-icons-completion
+        nerd-icons-ibuffer
+        doom-modeline
+        inhibit-mouse
+        request
+        xterm-color
+        code-review
 
-      # binaries
-      askpass
-      tree
-      openssh
-      ddgr
-      pandoc
-      discount
-      bash
-      nix
-      notmuch
-      msmtp
-      libwebp
-      mpv
-      exiftool
-      pass
-      sops
-      coreutils
-      findutils
-      git
-      ripgrep
-      gnugrep
-      nixd
-      elmPackages.elm-language-server
-      elmPackages.elm-format
-      haskell-language-server
-      typescript-language-server
-      vscode-html-languageserver
-      vscode-css-languageserver
-      nushell
-      tinymist
-      taplo
-      typst
-      rust-analyzer
-      pyright
-      direnv
-      nixfmt
-      optionsJsonEmacs
-    ]
-    ++ [
-      (agda.withPackages (
-        p: with p; [
-          standard-library
-          cubical
-        ]
-      ))
-      (ghc.withPackages (
-        hp: with hp; [
-          notmuch
-          mime
-          hp.pandoc
-          zlib
-          Glob
-          extra
-          tar
-        ]
-      ))
-      (python3.withPackages (
-        ps: with ps; [
-          epc
-          networkx
-          pygments
-          grep-ast
-          diskcache
-          tiktoken
-          tqdm
-          gitignore-parser
-          scipy
-          litellm
-          orjson
-        ]
-      ))
-      (aspellWithDicts (
-        d: with d; [
-          en
-          bg
-        ]
-      ))
-    ];
-}
+        # binaries
+        askpass
+        tree
+        openssh
+        ddgr
+        pandoc
+        discount
+        bash
+        nix
+        notmuch
+        msmtp
+        libwebp
+        mpv
+        exiftool
+        pass
+        sops
+        coreutils
+        findutils
+        git
+        ripgrep
+        gnugrep
+        nixd
+        elmPackages.elm-language-server
+        elmPackages.elm-format
+        haskell-language-server
+        typescript-language-server
+        vscode-html-languageserver
+        vscode-css-languageserver
+        nushell
+        tinymist
+        taplo
+        typst
+        rust-analyzer
+        pyright
+        direnv
+        nixfmt
+        optionsJsonEmacs
+      ]
+      ++ [
+        (agda.withPackages (
+          p: with p; [
+            standard-library
+            cubical
+          ]
+        ))
+        (ghc.withPackages (
+          hp: with hp; [
+            notmuch
+            mime
+            hp.pandoc
+            zlib
+            Glob
+            extra
+            tar
+          ]
+        ))
+        (python3.withPackages (
+          ps: with ps; [
+            epc
+            networkx
+            pygments
+            grep-ast
+            diskcache
+            tiktoken
+            tqdm
+            gitignore-parser
+            scipy
+            litellm
+            orjson
+          ]
+        ))
+        (aspellWithDicts (
+          d: with d; [
+            en
+            bg
+          ]
+        ))
+      ];
+  };
+in
+emacs-pgtk.pkgs.withPackages (epkgs: [ init ])

@@ -7,7 +7,6 @@
       pkgs = import inputs.nixpkgs {
         inherit system;
         overlays = [
-          inputs.emacs-overlay.overlays.default
           inputs.configuration.overlays.default
           self.overlays.default
         ];
@@ -20,7 +19,7 @@
       };
     in
     {
-      inherit self;
+      inherit self inputs;
       nixosConfigurations.default = host;
       nixosConfigurations.nova = host;
       overlays.default = import ./overlay.nix { inherit inputs self; };

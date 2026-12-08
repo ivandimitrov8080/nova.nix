@@ -77,7 +77,8 @@
 (require 'xterm-color)
 (require 'ddgr)
 (require 'button)
-
+(with-eval-after-load 'magit
+  (require 'forge))
 
 (setq-default
  indent-tabs-mode nil
@@ -216,8 +217,6 @@ PROMPT is the full text comint would otherwise show in the minibuffer."
 
 (global-diff-hl-mode)
 (add-hook 'magit-post-refresh-hook 'diff-hl-magit-post-refresh)
-(with-eval-after-load 'magit
-  (require 'forge))
 (add-to-list 'auto-mode-alist '("\\.drv\\'" . nix-drv-mode))
 (add-to-list 'auto-mode-alist '("\\.nix\\'" . nix-ts-mode))
 (add-to-list 'auto-mode-alist '("\\.rs\\'" . rust-ts-mode))

@@ -67,9 +67,6 @@ url = "github:ivandimitrov8080/configuration.nix"
 [inputs.disko]
 url = "github:nix-community/disko/latest"
 
-[inputs.emacs-overlay]
-url = "github:nix-community/emacs-overlay"
-
 [inputs.home-manager]
 url = "github:nix-community/home-manager"
 
