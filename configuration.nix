@@ -485,6 +485,12 @@ in
     '';
   };
   services = {
+    greetd.settings = {
+      initial_session = {
+        command = "sway";
+        user = "ivand";
+      };
+    };
     kmonad = {
       enable = true;
       keyboards.laptop = {
