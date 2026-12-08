@@ -122,7 +122,6 @@ let
         inhibit-mouse
         request
         xterm-color
-        code-review
 
         # binaries
         askpass
