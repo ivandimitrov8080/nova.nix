@@ -203,4 +203,4 @@ let
       ];
   };
 in
-emacs-pgtk.pkgs.withPackages (epkgs: [ init ])
+emacs-pgtk.pkgs.withPackages (_epkgs: [ init ])
