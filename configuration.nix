@@ -246,12 +246,16 @@ in
                   inherit (builtins) toJSON;
                   open = [
                     {
-                      name = "NixOS unstable";
+                      name = "GitHub: NixOS unstable";
                       value = "https://github.com/NixOS/nixpkgs/tree/nixos-unstable";
                     }
                     {
                       name = "Noogle";
                       value = "https://noogle.dev";
+                    }
+                    {
+                      name = "NixOS Manual: unstable";
+                      value = "https://nixos.org/manual/nixos/unstable";
                     }
                   ];
                 in
