@@ -27,5 +27,6 @@
       packages.x86_64-linux.neomacs = pkgs.neomacs;
       packages.x86_64-linux.polars = pkgs.nushellPlugins.polars;
       packages.x86_64-linux.options = pkgs.optionsJsonNixos;
+      packages.x86_64-linux.rofrecently = pkgs.rofrecently;
     };
 }
