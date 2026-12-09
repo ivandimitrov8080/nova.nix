@@ -1,0 +1,862 @@
+diff --git a/nixos/tests/ladybird.nix b/nixos/tests/ladybird.nix
+index 1f8aa6ed6879b3..27a6c97720ad5c 100644
+--- a/nixos/tests/ladybird.nix
++++ b/nixos/tests/ladybird.nix
+@@ -9,26 +9,49 @@
+   };
+ 
+   nodes.machine =
+-    { config, pkgs, ... }:
++    { pkgs, ... }:
+     {
+       imports = [
+         ./common/x11.nix
+       ];
+ 
+       services.xserver.enable = true;
++      hardware.graphics.enable = true;
+       programs.ladybird.enable = true;
+       environment.systemPackages = [
+         pkgs.groff
+         pkgs.groff.perl
+       ];
++      environment.etc."ladybird-webgl-test.html".text = ''
++        <!DOCTYPE html>
++        <meta charset="utf-8">
++        <h1 id="status">Waiting for WebGL</h1>
++        <canvas id="canvas" width="8" height="8"></canvas>
++        <script>
++          const status = document.getElementById("status");
++          const gl = document.getElementById("canvas").getContext("webgl");
++          if (gl) {
++            gl.clearColor(1, 0, 0, 1);
++            gl.clear(gl.COLOR_BUFFER_BIT);
++            const pixel = new Uint8Array(4);
++            gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
++            status.textContent = pixel.join(",") === "255,0,0,255"
++              ? "WebGL rendering works" : "Unexpected WebGL pixel: " + pixel.join(",");
++          } else {
++            status.textContent = "WebGL context unavailable";
++          }
++        </script>
++      '';
+     };
+ 
+   enableOCR = true;
+ 
+   testScript = ''
++    from datetime import timedelta
++
+     machine.wait_for_x()
+     machine.succeed("echo '<!DOCTYPE html><html><body><h1>Hello world</h1></body></html>' > page.html")
+-    machine.execute("Ladybird file://$(pwd)/page.html >&2 &")
++    machine.execute("ladybird file://$(pwd)/page.html >&2 &")
+     machine.wait_for_window("Ladybird")
+     # On first launch, the welcome tab is selected before the requested page.
+     machine.wait_for_text("Welcome to Ladybird")
+@@ -42,5 +65,11 @@
+     machine.send_chars("file:///tmp/ladybird-test.pdf\n")
+     machine.wait_for_text("PDF rendering works")
+     machine.screenshot("pdf")
++
++    with subtest("Render and read back a WebGL pixel with the sandbox enabled"):
++        machine.send_key("ctrl-l")
++        machine.send_chars("file:///etc/ladybird-webgl-test.html\n")
++        machine.wait_for_text("WebGL rendering works", timeout=timedelta(seconds=60))
++        machine.screenshot("webgl")
+   '';
+ }
+diff --git a/pkgs/by-name/la/ladybird/llvm-libc-headers.nix b/pkgs/by-name/la/ladybird/llvm-libc-headers.nix
+new file mode 100644
+index 00000000000000..728dc5dff62461
+--- /dev/null
++++ b/pkgs/by-name/la/ladybird/llvm-libc-headers.nix
+@@ -0,0 +1,42 @@
++{
++  lib,
++  stdenvNoCC,
++  fetchurl,
++}:
++
++# Match Ladybird's llvm-libc overlay port. The header-only math API includes
++# functions that are not available in a released LLVM version yet.
++stdenvNoCC.mkDerivation (finalAttrs: {
++  pname = "ladybird-llvm-libc-headers";
++  version = "e54169423e7ee5d8b41c2f1b6f7a59000c901ee0";
++
++  src = fetchurl {
++    url = "https://github.com/llvm/llvm-project/archive/${finalAttrs.version}.tar.gz";
++    sha512 = "4ab7f1f2c49a661148b38414c16d3600467f43a295ab0383358098eb2434dd0c21ea202da25bcd466d3b8f1b397527dd7793f4a7025f79388492fee291947bed";
++  };
++
++  # Extract only libc from the LLVM monorepo archive.
++  unpackPhase = ''
++    runHook preUnpack
++    tar -xf "$src" --strip-components=2 "llvm-project-${finalAttrs.version}/libc"
++    runHook postUnpack
++  '';
++
++  dontConfigure = true;
++  dontBuild = true;
++
++  installPhase = ''
++    runHook preInstall
++    find hdr include shared src/__support src/string/memory_utils -type f -name '*.h' \
++      -exec install -Dm644 '{}' "$out/include/llvm-libc/{}" \;
++    install -Dm644 LICENSE.TXT "$out/share/licenses/llvm-libc-headers/LICENSE.TXT"
++    runHook postInstall
++  '';
++
++  meta = {
++    description = "LLVM libc headers for Ladybird's math functions";
++    homepage = "https://libc.llvm.org/";
++    license = lib.licenses.WITH lib.licenses.asl20 lib.licenses.llvm-exception;
++    platforms = lib.platforms.all;
++  };
++})
+diff --git a/pkgs/by-name/la/ladybird/package.nix b/pkgs/by-name/la/ladybird/package.nix
+index 09d783219df57b..9fcd41c6067e03 100644
+--- a/pkgs/by-name/la/ladybird/package.nix
++++ b/pkgs/by-name/la/ladybird/package.nix
+@@ -2,8 +2,10 @@
+   lib,
+   stdenv,
+   apple-sdk_26,
++  darwin,
+   darwinMinVersionHook,
+   cacert,
++  callPackage,
+   fetchFromGitHub,
+   pdfjs,
+   chromium-hsts-preload-list,
+@@ -17,24 +19,25 @@
+   angle, # libEGL
+   brotli,
+   cpptrace,
++  dbus,
++  elfutils,
+   glib,
+   glslang,
+   harfbuzz,
+   libdrm,
+   libGL,
+   libjpeg_turbo,
+-  libpng,
+   libpsl,
+-  libxml2,
+   libedit,
+   libpulseaudio,
++  libva,
+   libwebp,
++  libyuv,
+   mimalloc,
+   openssl,
+-  perl,
+   python3,
++  pipewire,
+   qt6Packages,
+-  woff2,
+   wuffs,
+   cargo,
+   fast-float,
+@@ -42,15 +45,11 @@
+   fontconfig,
+   rustPlatform,
+   rustc,
+-  rcodesign,
+   makeWrapper,
+   simdutf,
+   skia,
+   nixosTests,
+-  unstableGitUpdater,
+-  _experimental-update-script-combinators,
+-  common-updater-scripts,
+-  libtommath,
++  nix-update-script,
+   sdl3,
+   icu78,
+   simdjson,
+@@ -62,65 +61,85 @@
+   zmij,
+ }:
+ 
++let
++  llvmLibcHeaders = callPackage ./llvm-libc-headers.nix { };
++in
+ stdenv.mkDerivation (finalAttrs: {
+   pname = "ladybird";
+-  version = "0-unstable-2026-11-01";
++  version = "2026.50.0";
+ 
+   src = fetchFromGitHub {
+     owner = "LadybirdBrowser";
+     repo = "ladybird";
+-    rev = "7ec8a4e31c2690dbede396ca5abee52c5050d895";
+-    hash = "sha256-DMmHl2bV4aucB8BU9K3IHC/0ecF+JTyQpeqGj6aGWnw=";
++    tag = finalAttrs.version;
++    hash = "sha256-hgpE1qyHSB71Ll+KPley+KXpPQg99edDbmhRIpfgCkU=";
++    nativeBuildInputs = [ gitMinimal ];
++    # Keep the commit shown in About Ladybird when building from an archive.
++    postFetch = ''
++      gzip -dc "$renamed" | {
++        git get-tar-commit-id > "$out/REVISION" || exit 1
++        cat > /dev/null
++      }
++    '';
+   };
+ 
+   cargoDeps = rustPlatform.fetchCargoVendor {
+     inherit (finalAttrs) pname version src;
+-    hash = "sha256-o4MoxCSyhKp8jtkyTnTgue0JvVbBqGQshb9+UvppICg=";
++    hash = "sha256-htUEGrjHnloygPL6neIQCmkKI9zUEps+2BmR8Ti5qJU=";
+   };
+ 
+-  patches = lib.optionals stdenv.hostPlatform.isDarwin [
+-    # https://github.com/LadybirdBrowser/ladybird/issues/11891
+-    ./darwin-build.patch
+-  ];
++  patches =
++    lib.optionals stdenv.hostPlatform.isLinux [
++      ./patches/linux-native-egl.patch
++    ]
++    ++ lib.optionals stdenv.hostPlatform.isDarwin [
++      # https://github.com/LadybirdBrowser/ladybird/issues/11891
++      ./patches/darwin-build.patch
++    ];
+ 
+   postPatch = ''
+-    sed -i '/iconutil/d' UI/CMakeLists.txt
+-
+     # https://github.com/LadybirdBrowser/ladybird/pull/12751
+     # New Rust releases can deprecate APIs used by this snapshot.
+     substituteInPlace Meta/CMake/rust_crate.cmake \
+       --replace-fail 'set(RUSTC_TARGET_FLAGS -Dwarnings ' 'set(RUSTC_TARGET_FLAGS '
+ 
+-    # Upstream suffixes its reduced FFmpeg build to coexist with system FFmpeg.
+-    # Use nixpkgs' FFmpeg, which already provides the additional decoders.
++    # Use nixpkgs' FFmpeg without the suffix used by Ladybird's bundled copy.
+     substituteInPlace Meta/CMake/check_for_dependencies.cmake \
+       --replace-fail libavcodec-ladybird libavcodec \
+       --replace-fail libavutil-ladybird libavutil \
+       --replace-fail libswresample-ladybird libswresample
+ 
+-    perl -0pi -e \
+-      's/find_package\(ICU 78\.[0-9]+ EXACT REQUIRED COMPONENTS data i18n uc\)/find_package(ICU ${icu78.version} EXACT REQUIRED COMPONENTS data i18n uc)/ or die "ICU dependency not found\n"' \
+-      Meta/CMake/check_for_dependencies.cmake
+-
+     # Install the same PDF viewer assets and integration patch as the vcpkg build.
+     cp -r ${pdfjs}/share/pdf.js pdfjs
+     chmod -R u+w pdfjs
+     patch -d pdfjs -p1 < Meta/CMake/vcpkg/overlay-ports/pdfjs/0001-ladybird-embed.patch
+-    substituteInPlace UI/cmake/ResourceFiles.cmake \
+-      --replace-fail 'if (NOT "''${VCPKG_INSTALLED_DIR}" STREQUAL "" AND NOT "''${VCPKG_TARGET_TRIPLET}" STREQUAL "")' 'if (TRUE)' \
+-      --replace-fail '"''${VCPKG_INSTALLED_DIR}/''${VCPKG_TARGET_TRIPLET}/share/pdfjs"' '"''${LADYBIRD_SOURCE_DIR}/pdfjs"'
+ 
+     # Don't set absolute paths in RPATH
+     substituteInPlace Meta/CMake/lagom_install_options.cmake \
+       --replace-fail "\''${CMAKE_INSTALL_BINDIR}" "bin" \
+       --replace-fail "\''${CMAKE_INSTALL_LIBDIR}" "lib"
+   ''
++  + lib.optionalString stdenv.hostPlatform.isLinux ''
++    # FFmpeg is opened with dlopen, so Nix's RPATH shrinker drops its directories.
++    substituteInPlace Libraries/LibMediaCodecs/CMakeLists.txt \
++      --replace-fail "\''${LADYBIRD_BUNDLED_AVCODEC_SONAME}" '$<TARGET_FILE:BundledFFmpeg::AVCODEC>' \
++      --replace-fail "\''${LADYBIRD_BUNDLED_LIBSWRESAMPLE_SONAME}" '$<TARGET_FILE:BundledFFmpeg::LIBSWRESAMPLE>'
++
++    substituteInPlace Services/Compositor/main.cpp Services/VideoDecoderServer/main.cpp \
++      --replace-fail '@NIX_NATIVE_EGL@' '${lib.getLib libGL}/lib/libEGL.so.1'
++    substituteInPlace Libraries/LibSandbox/GpuDriverPaths.cpp \
++      --replace-fail '@NIX_DRIVER_LINK@' '${libGL.driverLink}' \
++      --replace-fail '@NIX_STORE_DIR@' '${builtins.storeDir}'
++  ''
+   + lib.optionalString stdenv.hostPlatform.isDarwin ''
+     substituteInPlace Services/RequestServer/main.cpp \
+       --replace-fail '@NIX_CA_BUNDLE@' '${cacert}/etc/ssl/certs/ca-bundle.crt'
+   '';
+ 
+   preConfigure = ''
++    # Use upstream's PDF.js discovery with our patched distribution.
++    cmakeFlagsArray+=("-DPDFJS_DIR=$PWD/pdfjs")
++
+     # HSTS preload data is the only remaining downloaded data cache.
+     mkdir -p build/Caches
+     cmakeFlagsArray+=("-DLADYBIRD_CACHE_DIR=$PWD/build/Caches")
+@@ -134,7 +153,6 @@ stdenv.mkDerivation (finalAttrs: {
+     cmake
+     gitMinimal
+     ninja
+-    perl
+     pkg-config
+     python3
+     rustPlatform.cargoSetupHook
+@@ -145,7 +163,14 @@ stdenv.mkDerivation (finalAttrs: {
+   ++ lib.optionals stdenv.hostPlatform.isDarwin [
+     makeWrapper
+     libicns
+-    rcodesign
++    darwin.sigtool
++  ];
++
++  # Ladybird's packaged FFmpeg also supplies the H.264 and HEVC hardware decoders.
++  qtWrapperArgs = lib.optionals stdenv.hostPlatform.isLinux [
++    "--set-default"
++    "LADYBIRD_SYSTEM_FFMPEG_LIBAVCODEC"
++    "${lib.getLib ffmpeg}/lib/libavcodec.so"
+   ];
+ 
+   buildInputs = [
+@@ -160,13 +185,12 @@ stdenv.mkDerivation (finalAttrs: {
+     angle # libEGL
+     libGL
+     libjpeg_turbo
+-    libpng
+     libpsl
+-    libtommath
+-    libxml2
+     libedit
+     libwebp
+-    (mimalloc.overrideAttrs {
++    libyuv
++    llvmLibcHeaders
++    (mimalloc.overrideAttrs (prev: {
+       # Ladybird uses heap APIs removed in mimalloc 3.
+       version = "2.2.7";
+       src = fetchFromGitHub {
+@@ -175,7 +199,9 @@ stdenv.mkDerivation (finalAttrs: {
+         tag = "v2.2.7";
+         hash = "sha256-z9qMOTcGkURblZChXDGfQ58hrql52lG6EE1NQmxxuj0=";
+       };
+-    })
++      # Upstream disables block padding to avoid inflating allocation size classes.
++      cmakeFlags = prev.cmakeFlags ++ [ (lib.cmakeBool "MI_NO_PADDING" true) ];
++    }))
+     openssl
+     qt6Packages.qtbase
+     sdl3
+@@ -196,7 +222,6 @@ stdenv.mkDerivation (finalAttrs: {
+         '';
+     }))
+     wuffs
+-    woff2
+     icu78
+     simdjson
+     sqlite
+@@ -204,10 +229,15 @@ stdenv.mkDerivation (finalAttrs: {
+     zmij
+   ]
+   ++ lib.optionals stdenv.hostPlatform.isLinux [
+-    libpulseaudio.dev
++    dbus
++    elfutils
++    libpulseaudio
++    libva
+     glib
+     libdrm
++    pipewire
+     qt6Packages.qtpositioning
++    qt6Packages.qtsvg
+     qt6Packages.qtwayland
+     vulkan-headers
+     vulkan-loader
+@@ -219,38 +249,41 @@ stdenv.mkDerivation (finalAttrs: {
+   ];
+ 
+   cmakeFlags = [
+-    # Takes an enormous amount of resources, even with mold
+-    (lib.cmakeBool "ENABLE_LTO_FOR_RELEASE" false)
+     # Disable network operations
+     "-DENABLE_NETWORK_DOWNLOADS=OFF"
++    # Nix manages updates. This also disables Sparkle on macOS.
++    (lib.cmakeBool "LADYBIRD_ENABLE_UPDATE_CHECK" false)
++    (lib.cmakeFeature "LADYBIRD_VERSION" finalAttrs.version)
+     # Ladybird requires icu 78, but without this flag the default icu
+     # from other dependencies gets picked up instead.
+     (lib.cmakeFeature "ICU_ROOT" (toString icu78.dev))
+     # Upstream defaults to -Ctarget-cpu=native for Rust, which cc-wrapper
+     # cannot strip; target a portable baseline instead.
+-    (lib.cmakeBool "ENABLE_CI_BASELINE_CPU" true)
++    (lib.cmakeBool "LADYBIRD_BASELINE_CPU_TARGET" true)
+   ]
+   ++ lib.optionals stdenv.hostPlatform.isLinux [
+     "-DCMAKE_INSTALL_LIBEXECDIR=libexec"
+   ];
+ 
+-  # ld: [...]/OESVertexArrayObject.cpp.o: undefined reference to symbol 'glIsVertexArrayOES'
+-  # ld: [...]/libGL.so.1: error adding symbols: DSO missing from command line
+-  # https://github.com/LadybirdBrowser/ladybird/issues/371#issuecomment-2616415434
+-  env.NIX_LDFLAGS = lib.optionalString stdenv.hostPlatform.isLinux "-lGL " + "-lfontconfig";
+-
+   postInstall = lib.optionalString stdenv.hostPlatform.isDarwin ''
+     mkdir -p $out/Applications $out/bin
+     mv $out/bundle/Ladybird.app $out/Applications
+-    png2icns "$out/Applications/Ladybird.app/Contents/Resources/app_icon.icns" \
+-      ${finalAttrs.src}/UI/Icons/macos/app_icon.iconset/icon_{16x16,32x32,128x128,256x256,512x512,512x512@2x}.png
+-    makeWrapper "$out/Applications/Ladybird.app/Contents/MacOS/Ladybird" "$out/bin/Ladybird"
++    makeWrapper "$out/Applications/Ladybird.app/Contents/MacOS/ladybird" "$out/bin/ladybird"
+   '';
+ 
+-  # Sign the complete bundle after stripping and other fixups, preserving entitlements.
++  # Restore per-process entitlements after stripping and other fixups, then seal the bundle.
+   postFixup = lib.optionalString stdenv.hostPlatform.isDarwin ''
+-    rcodesign sign \
+-      --entitlements-xml-file ${finalAttrs.src}/Meta/Entitlements.plist \
++    for entitlements in Services/*/*.entitlements; do
++      case "$entitlements" in
++        *.release.entitlements) continue ;;
++      esac
++      helper=$(basename "$entitlements" .entitlements)
++      codesign --force --sign - --options runtime --entitlements "$entitlements" \
++        "$out/Applications/Ladybird.app/Contents/MacOS/$helper"
++    done
++    codesign --force --sign - --entitlements ${finalAttrs.src}/Meta/Entitlements.plist \
++      "$out/Applications/Ladybird.app/Contents/MacOS/ladybird"
++    codesign --force --sign - --preserve-metadata=entitlements,flags \
+       "$out/Applications/Ladybird.app"
+   '';
+ 
+@@ -262,25 +295,7 @@ stdenv.mkDerivation (finalAttrs: {
+     nixosTest = nixosTests.ladybird;
+   };
+ 
+-  passthru.updateScript =
+-    let
+-      updateSource = unstableGitUpdater {
+-        hardcodeZeroVersion = true;
+-      };
+-
+-      updateCargoDeps = {
+-        command = [
+-          (lib.getExe' common-updater-scripts "update-source-version")
+-          "ladybird"
+-          "--ignore-same-version"
+-          "--source-key=cargoDeps.vendorStaging"
+-        ];
+-      };
+-    in
+-    _experimental-update-script-combinators.sequence [
+-      updateSource
+-      updateCargoDeps
+-    ];
++  passthru.updateScript = nix-update-script { };
+ 
+   meta = {
+     description = "Browser using the SerenityOS LibWeb engine with a Qt GUI";
+@@ -296,6 +311,6 @@ stdenv.mkDerivation (finalAttrs: {
+       "aarch64-linux"
+       "aarch64-darwin"
+     ];
+-    mainProgram = "Ladybird";
++    mainProgram = "ladybird";
+   };
+ })
+diff --git a/pkgs/by-name/la/ladybird/darwin-build.patch b/pkgs/by-name/la/ladybird/patches/darwin-build.patch
+similarity index 57%
+rename from pkgs/by-name/la/ladybird/darwin-build.patch
+rename to pkgs/by-name/la/ladybird/patches/darwin-build.patch
+index 6994a4da172bde..3c500c012fbcf4 100644
+--- a/pkgs/by-name/la/ladybird/darwin-build.patch
++++ b/pkgs/by-name/la/ladybird/patches/darwin-build.patch
+@@ -1,13 +1,13 @@
+ Use Nix dependencies instead of searching the host's Homebrew installation.
+ 
++Generate the installed bundle icon with png2icns.
+ Defer bundle signing until postFixup, after Nix has finished modifying it.
+-Use rcodesign for helper signing during the build.
+ Provide a default CA bundle to both curl and the RequestServer sandbox
+ when no certificate file was supplied explicitly.
+ 
+ --- a/Meta/CMake/compile_options.cmake
+ +++ b/Meta/CMake/compile_options.cmake
+-@@ -232,7 +232,6 @@
++@@ -242,7 +242,6 @@
+  endif()
+ 
+  if (APPLE)
+@@ -17,30 +17,46 @@ when no certificate file was supplied explicitly.
+      # The debug info of LTO code lives in the objects the linker generates, which it deletes after linking unless told
+ --- a/UI/CMakeLists.txt
+ +++ b/UI/CMakeLists.txt
+-@@ -81,9 +81,6 @@
++@@ -79,9 +79,14 @@
++         endforeach()
++         set_property(TARGET ${target_name} APPEND PROPERTY LINK_DEPENDS ${app_icon_images})
++
+++        set(png2icns_images ${app_icon_images})
+++        list(FILTER png2icns_images EXCLUDE REGEX "@2x[.]png$")
+++        list(APPEND png2icns_images "${LADYBIRD_SOURCE_DIR}/UI/Icons/macos/app_icon.iconset/icon_512x512@2x.png")
+++
+          add_custom_command(TARGET ${target_name} POST_BUILD
++             COMMAND "${CMAKE_COMMAND}" -E make_directory "${bundle_dir}/Contents/Resources"
++-            COMMAND "iconutil" --convert icns "${LADYBIRD_SOURCE_DIR}/UI/Icons/macos/app_icon.iconset" --output "${bundle_dir}/Contents/Resources/app_icon.icns"
+++            COMMAND png2icns "${bundle_dir}/Contents/Resources/app_icon.icns" ${png2icns_images}
+++            VERBATIM
++         )
++
++         # macOS 26 and later show the Icon Composer icon from the asset catalog, which adapts to the system's icon
++@@ -148,7 +148,4 @@
+              COMMAND "${CMAKE_COMMAND}" -E create_symlink "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}" "${bundle_dir}/Contents/lib"
+          )
+ -
+--        ladybird_codesign_command(codesign_command "${target_name}" "${LADYBIRD_ENTITLEMENTS_FILE}" -v "${bundle_dir}")
++-        ladybird_codesign_command(codesign_command "${target_name}" --entitlements "${LADYBIRD_ENTITLEMENTS_FILE}" -v "${bundle_dir}")
+ -        add_custom_command(TARGET ${target_name} POST_BUILD COMMAND ${codesign_command} VERBATIM)
+      endif()
+ 
+-     if (APPLE)
+-@@ -161,19 +158,6 @@
++@@ -228,21 +230,6 @@
++ set_helper_process_properties(${ladybird_helper_processes})
+  if (APPLE)
+      set_helper_process_properties(WebDriver)
+-
++-
+ -    # WebDriver and the helpers can link into the bundle after ladybird has signed it — and that leaves the seal stale
+ -    # until something later relinks ladybird. Sign once more with everything in place.
+ -    set(bundle_signed_stamp "${CMAKE_CURRENT_BINARY_DIR}/ladybird_bundle_signed.stamp")
+--    ladybird_codesign_command(codesign_command ladybird-bundle "${LADYBIRD_ENTITLEMENTS_FILE}" -v "$<TARGET_BUNDLE_DIR:ladybird>")
++-    get_property(resource_outputs GLOBAL PROPERTY LADYBIRD_RESOURCE_OUTPUTS)
++-    ladybird_codesign_command(codesign_command ladybird-bundle --entitlements "${LADYBIRD_ENTITLEMENTS_FILE}" -v "${LADYBIRD_BUNDLE_DIR}")
+ -
+ -    add_custom_command(
+ -        OUTPUT "${bundle_signed_stamp}"
+ -        COMMAND ${codesign_command}
+ -        COMMAND "${CMAKE_COMMAND}" -E touch "${bundle_signed_stamp}"
+--        DEPENDS ladybird WebDriver ${ladybird_helper_processes} "${LADYBIRD_ENTITLEMENTS_FILE}"
++-        DEPENDS ladybird WebDriver ${ladybird_helper_processes} "${LADYBIRD_ENTITLEMENTS_FILE}" ${resource_outputs}
+ -        VERBATIM
+ -    )
+ -    add_custom_target(sign_ladybird_bundle ALL DEPENDS "${bundle_signed_stamp}")
+@@ -49,27 +65,13 @@ when no certificate file was supplied explicitly.
+  if(NOT CMAKE_SKIP_INSTALL_RULES)
+ --- a/Services/RequestServer/main.cpp
+ +++ b/Services/RequestServer/main.cpp
+-@@ -92,6 +92,10 @@
+-     if (enable_test_mode)
+-         RequestServer::DNSInfo::the().loopback_domains.append("test"sv);
+-
++@@ -197,5 +197,9 @@
++             certificates.append(bundle.release_value());
++     }
+++#elif defined(AK_OS_MACOS)
+ +    // Pass the default CA bundle through the sandbox allowlist as well as to curl.
+ +    if (certificates.is_empty())
+ +        certificates.append("@NIX_CA_BUNDLE@");
+-+
+-     // FIXME: Update RequestServer to support multiple custom root certificates.
+-     if (!certificates.is_empty())
+-         RequestServer::set_default_certificate_path(certificates.first());
+---- a/Meta/CMake/ladybird_helper_processes.cmake
+-+++ b/Meta/CMake/ladybird_helper_processes.cmake
+-@@ -54,6 +54,8 @@
+-     install(FILES "${CMAKE_CURRENT_BINARY_DIR}/${target}.release.entitlements" DESTINATION entitlements
+-         COMPONENT ladybird_Runtime)
++ #endif
+ 
+--    ladybird_codesign_command(codesign_command "${target}" "${entitlements_file}" -o runtime "$<TARGET_FILE:${target}>")
+--    add_custom_command(TARGET ${target} POST_BUILD COMMAND ${codesign_command} VERBATIM)
+-+    add_custom_command(TARGET ${target} POST_BUILD
+-+        COMMAND rcodesign sign --code-signature-flags runtime --entitlements-xml-file "${entitlements_file}" "$<TARGET_FILE:${target}>"
+-+        VERBATIM
+-+    )
+- endfunction()
++     SandboxContext sandbox_context { mach_server_name, certificates, disable_sandbox };
+diff --git a/pkgs/by-name/la/ladybird/patches/linux-native-egl.patch b/pkgs/by-name/la/ladybird/patches/linux-native-egl.patch
+new file mode 100644
+index 00000000000000..3294180a847c9b
+--- /dev/null
++++ b/pkgs/by-name/la/ladybird/patches/linux-native-egl.patch
+@@ -0,0 +1,294 @@
++Load nixpkgs' native EGL before the compositor and video decoder restrict
++filesystem access. ANGLE and the NVIDIA Vulkan driver load libEGL.so.1
++dynamically.
++
++Use the ELF dependency metadata of system graphics drivers to grant read
++access to their library directories. Follow dependencies recursively and
++include Mesa DRI modules loaded dynamically by EGL. Accept store-backed
++manifests supplied through environment variables, as used by nixGL.
++Allow Mesa to read its packaged driver configuration alongside them.
++
++--- a/Services/Compositor/main.cpp
+++++ b/Services/Compositor/main.cpp
++@@ -23,6 +23,10 @@
++ #include <LibIPC/SingleServer.h>
++ #include <LibMain/Main.h>
++ #include <LibPlatformFeatures/ProcessFeatures.h>
+++
+++#if defined(AK_OS_LINUX)
+++#    include <dlfcn.h>
+++#endif
++
++ ErrorOr<int> ladybird_main(Main::Arguments arguments)
++ {
++@@ -103,6 +107,10 @@
++         Compositor::set_font_rasterizer(Compositor::FontRasterizer::FreeType);
++
++ #if defined(AK_OS_LINUX)
+++    // ANGLE opens native EGL by SONAME. Keep libglvnd loaded locally so it does not replace ANGLE's symbols.
+++    if (!dlopen("@NIX_NATIVE_EGL@", RTLD_NOW | RTLD_LOCAL))
+++        warnln("Could not load native EGL: {}", dlerror());
+++
++     // NB: The GPU driver starts threads, and Landlock does not confine a thread that already runs. Seccomp covers every
++     //     thread, so the rest of the sandbox can wait until the driver is done with the syscalls that only its setup uses.
++     if (!disable_sandbox)
++--- a/Services/VideoDecoderServer/main.cpp
+++++ b/Services/VideoDecoderServer/main.cpp
++@@ -32,2 +32,3 @@
++ #    include <LibMediaCodecs/FFmpeg/SystemFFmpeg.h>
+++#    include <dlfcn.h>
++ #endif
++@@ -118,2 +119,6 @@
++     Media::FFmpeg::SystemFFmpeg::load();
+++
+++    // The NVIDIA Vulkan driver loads native EGL during initialization.
+++    if (gpu_device_identity.has_value() && !dlopen("@NIX_NATIVE_EGL@", RTLD_NOW | RTLD_LOCAL))
+++        warnln("Could not load native EGL: {}", dlerror());
++ #endif
++--- a/Libraries/LibSandbox/GpuDriverPaths.cpp
+++++ b/Libraries/LibSandbox/GpuDriverPaths.cpp
++@@ -4,10 +4,13 @@
++  * SPDX-License-Identifier: BSD-2-Clause
++  */
++
+++#include <AK/HashTable.h>
++ #include <AK/JsonArray.h>
++ #include <AK/JsonObject.h>
++ #include <AK/JsonValue.h>
++ #include <AK/LexicalPath.h>
+++#include <AK/NumericLimits.h>
+++#include <AK/ScopeGuard.h>
++ #include <AK/String.h>
++ #include <LibCore/Directory.h>
++ #include <LibCore/Environment.h>
++@@ -15,12 +18,147 @@
++ #include <LibCore/System.h>
++ #include <LibSandbox/Sandbox.h>
+++#include <gelf.h>
+++#include <limits.h>
+++#include <stdlib.h>
++
++ namespace Sandbox {
+++
+++static Optional<ByteString> resolve_nix_store_path(ByteString const& path, mode_t file_type = S_IFREG)
+++{
+++    char resolved[PATH_MAX];
+++    if (!realpath(path.characters(), resolved))
+++        return {};
+++    StringView canonical_path { resolved, strlen(resolved) };
+++    if (!canonical_path.starts_with("@NIX_STORE_DIR@/"sv))
+++        return {};
+++    auto metadata = Core::System::stat(canonical_path);
+++    if (metadata.is_error() || (metadata.value().st_mode & S_IFMT) != file_type)
+++        return {};
+++    return canonical_path.to_byte_string();
+++}
+++
+++struct NixDriverLibraries {
+++    HashTable<ByteString> libraries;
+++    HashTable<ByteString> driver_directories;
+++};
+++
+++static void append_elf_dependencies(ByteString const& library, Vector<ByteString>& pending)
+++{
+++    static bool const elf_initialized = elf_version(EV_CURRENT) != EV_NONE;
+++    if (!elf_initialized)
+++        return;
+++
+++    auto file = Core::File::open(library, Core::File::OpenMode::Read);
+++    if (file.is_error())
+++        return;
+++    auto* elf = elf_begin(file.value()->fd(), ELF_C_READ_MMAP_PRIVATE, nullptr);
+++    if (!elf)
+++        return;
+++    ScopeGuard end_elf([&] { elf_end(elf); });
+++
+++    for (Elf_Scn* section = nullptr; (section = elf_nextscn(elf, section));) {
+++        GElf_Shdr header;
+++        if (!gelf_getshdr(section, &header) || header.sh_type != SHT_DYNAMIC || header.sh_entsize == 0)
+++            continue;
+++        auto* data = elf_getdata(section, nullptr);
+++        if (!data)
+++            return;
+++
+++        Optional<StringView> runpath;
+++        Optional<StringView> rpath;
+++        Vector<StringView> needed;
+++        for (size_t index = 0; index < data->d_size / header.sh_entsize && index <= NumericLimits<int>::max(); ++index) {
+++            GElf_Dyn entry;
+++            if (!gelf_getdyn(data, static_cast<int>(index), &entry) || entry.d_tag == DT_NULL)
+++                break;
+++            if (entry.d_tag != DT_NEEDED && entry.d_tag != DT_RUNPATH && entry.d_tag != DT_RPATH)
+++                continue;
+++            auto const* value = elf_strptr(elf, header.sh_link, entry.d_un.d_val);
+++            if (!value)
+++                continue;
+++            StringView string { value, strlen(value) };
+++            if (entry.d_tag == DT_NEEDED)
+++                needed.append(string);
+++            else if (entry.d_tag == DT_RUNPATH)
+++                runpath = string;
+++            else
+++                rpath = string;
+++        }
+++
+++        auto origin = LexicalPath::dirname(library);
+++        Vector<ByteString> search_directories;
+++        for (auto entry : runpath.value_or(rpath.value_or(""sv)).split_view(':')) {
+++            auto directory = entry.to_byte_string().replace("${ORIGIN}"sv, origin).replace("$ORIGIN"sv, origin);
+++            if (directory.starts_with('/'))
+++                search_directories.append(move(directory));
+++        }
+++
+++        for (auto name : needed) {
+++            if (name.starts_with('/')) {
+++                pending.append(name.to_byte_string());
+++                continue;
+++            }
+++            if (name.contains('/'))
+++                continue;
+++            for (auto const& directory : search_directories) {
+++                if (auto dependency = resolve_nix_store_path(LexicalPath::join(directory, name).string()); dependency.has_value()) {
+++                    pending.append(dependency.release_value());
+++                    break;
+++                }
+++            }
+++        }
+++        return;
+++    }
+++}
+++
+++static ErrorOr<void> add_nix_driver_library_paths(Vector<PathRule>& paths, ByteString driver, NixDriverLibraries& visited)
+++{
+++    Vector<ByteString> pending;
+++    auto driver_directory = LexicalPath::dirname(driver);
+++    pending.append(move(driver));
+++
+++    if (visited.driver_directories.set(driver_directory) == HashSetResult::InsertedNewEntry) {
+++        // Mesa keeps its driver defaults beside the libraries on nixGL as well as NixOS.
+++        auto drirc_path = LexicalPath::join(LexicalPath::dirname(driver_directory), "share"sv, "drirc.d"sv).string();
+++        if (auto directory = resolve_nix_store_path(drirc_path, S_IFDIR); directory.has_value())
+++            TRY(add_path_if_exists(paths, *directory, PathRule::Access::ReadOnly));
+++
+++        // Mesa can dlopen DRI modules which do not appear in the EGL driver's DT_NEEDED entries.
+++        auto dri_directory = LexicalPath::join(driver_directory, "dri"sv).string();
+++        auto metadata = Core::System::stat(dri_directory);
+++        if (!metadata.is_error() && S_ISDIR(metadata.value().st_mode)) {
+++            auto flags = static_cast<Core::DirIterator::Flags>(Core::DirIterator::SkipDots | Core::DirIterator::NoStat);
+++            TRY(Core::Directory::for_each_entry(dri_directory, flags, [&](Core::DirectoryEntry const& entry, Core::Directory const&) -> ErrorOr<IterationDecision> {
+++                if (entry.name.ends_with("_dri.so"sv))
+++                    pending.append(LexicalPath::join(dri_directory, entry.name).string());
+++                return IterationDecision::Continue;
+++            }));
+++        }
+++    }
+++
+++    while (!pending.is_empty()) {
+++        auto library = resolve_nix_store_path(pending.take_last());
+++        if (!library.has_value() || visited.libraries.set(*library) != HashSetResult::InsertedNewEntry)
+++            continue;
+++
+++        auto directory = LexicalPath::dirname(*library);
+++        if (directory != "@NIX_STORE_DIR@"sv)
+++            TRY(add_path_if_exists(paths, directory, PathRule::Access::ReadOnly));
+++        append_elf_dependencies(*library, pending);
+++    }
+++    return {};
+++}
++
++ // A driver or layer manifest names the library that the loader opens. A bare name is found by the dynamic loader in
++ // the library directories, which are already allowed. A path, which may be relative to the manifest, can be anywhere.
++-static ErrorOr<void> add_manifest_library_paths(Vector<PathRule>& paths, StringView manifest_path)
++-{
+++static ErrorOr<void> add_manifest_library_paths(Vector<PathRule>& paths, StringView manifest_path, NixDriverLibraries* nix_drivers)
+++{
+++    // nixGL supplies manifests through the environment. Only a store-backed manifest can
+++    // grant access to other store directories, and its driver must also resolve inside the store.
+++    bool const use_nix_driver_paths = nix_drivers && resolve_nix_store_path(manifest_path.to_byte_string()).has_value();
+++    if (use_nix_driver_paths)
+++        TRY(add_path_if_exists(paths, manifest_path, PathRule::Access::ReadOnly));
+++
++     auto file = Core::File::open(manifest_path, Core::File::OpenMode::Read);
++     if (file.is_error())
++         return {};
++@@ -35,6 +173,10 @@
++         if (!library_path.has_value() || !library_path->contains('/'))
++             return {};
++         auto path = LexicalPath::absolute_path(LexicalPath::dirname(manifest_path), *library_path);
+++        if (use_nix_driver_paths) {
+++            if (auto driver = resolve_nix_store_path(path); driver.has_value())
+++                return add_nix_driver_library_paths(paths, driver.release_value(), *nix_drivers);
+++        }
++         return add_path_if_exists(paths, path, PathRule::Access::ReadOnly);
++     };
++
++@@ -53,19 +195,21 @@
++ }
++
++ // Allows a manifest, or every manifest in a directory, along with the libraries that they point to.
++-static ErrorOr<void> add_manifest_paths(Vector<PathRule>& paths, StringView manifest_file_or_directory)
+++static ErrorOr<void> add_manifest_paths(Vector<PathRule>& paths, StringView manifest_file_or_directory, NixDriverLibraries* nix_drivers = nullptr)
++ {
++     auto metadata = Core::System::stat(manifest_file_or_directory);
++     if (metadata.is_error())
++         return {};
++     TRY(add_path_if_exists(paths, manifest_file_or_directory, PathRule::Access::ReadOnly));
++     if (!S_ISDIR(metadata.value().st_mode))
++-        return add_manifest_library_paths(paths, manifest_file_or_directory);
+++        return add_manifest_library_paths(paths, manifest_file_or_directory, nix_drivers);
++
++     auto flags = static_cast<Core::DirIterator::Flags>(Core::DirIterator::SkipDots | Core::DirIterator::NoStat);
++     return Core::Directory::for_each_entry(manifest_file_or_directory, flags, [&](Core::DirectoryEntry const& entry, Core::Directory const&) -> ErrorOr<IterationDecision> {
++-        if (entry.name.ends_with(".json"sv))
++-            TRY(add_manifest_library_paths(paths, LexicalPath::join(manifest_file_or_directory, entry.name).string()));
+++        if (!entry.name.ends_with(".json"sv))
+++            return IterationDecision::Continue;
+++        auto manifest_path = LexicalPath::join(manifest_file_or_directory, entry.name).string();
+++        TRY(add_manifest_library_paths(paths, manifest_path, nix_drivers));
++         return IterationDecision::Continue;
++     });
++ }
++@@ -102,6 +246,13 @@
++     }
++     for (auto directory : { "/etc/glvnd/egl_vendor.d"sv, "/usr/share/glvnd/egl_vendor.d"sv })
++         TRY(add_manifest_paths(paths, directory));
+++
+++    NixDriverLibraries nix_drivers;
+++    for (auto directory : { "@NIX_DRIVER_LINK@/share/glvnd/egl_vendor.d"sv,
+++             "@NIX_DRIVER_LINK@/share/vulkan/icd.d"sv,
+++             "@NIX_DRIVER_LINK@/share/vulkan/implicit_layer.d"sv,
+++             "@NIX_DRIVER_LINK@/share/vulkan/explicit_layer.d"sv })
+++        TRY(add_manifest_paths(paths, directory, &nix_drivers));
++
++     static constexpr Array manifest_variables {
++         "VK_DRIVER_FILES"sv,
++@@ -119,7 +270,7 @@
++         if (!value.has_value())
++             continue;
++         for (auto entry : value->split_view(':'))
++-            TRY(add_manifest_paths(paths, entry));
+++            TRY(add_manifest_paths(paths, entry, &nix_drivers));
++     }
++     return {};
++ }
++@@ -155,6 +306,7 @@
++     TRY(add_path_if_exists(paths, "/etc/glvnd"sv, PathRule::Access::ReadOnly));
++     TRY(add_path_if_exists(paths, "/usr/share/glvnd"sv, PathRule::Access::ReadOnly));
++     TRY(add_path_if_exists(paths, "/usr/share/drirc.d"sv, PathRule::Access::ReadOnly));
+++    TRY(add_path_if_exists(paths, "@NIX_DRIVER_LINK@/share/drirc.d"sv, PathRule::Access::ReadOnly));
++     TRY(add_path_if_exists(paths, "/usr/share/libdrm"sv, PathRule::Access::ReadOnly));
++     TRY(add_path_if_exists(paths, "/usr/share/vulkan"sv, PathRule::Access::ReadOnly));
++     TRY(add_path_if_exists(paths, "/dev/dri"sv, PathRule::Access::ReadWrite));
++--- a/Libraries/LibSandbox/CMakeLists.txt
+++++ b/Libraries/LibSandbox/CMakeLists.txt
++@@ -24,4 +24,10 @@
++ target_link_libraries(LibSandbox PRIVATE LibCore)
++
+++if (LINUX)
+++    find_package(PkgConfig REQUIRED)
+++    pkg_check_modules(LibElf REQUIRED IMPORTED_TARGET libelf)
+++    target_link_libraries(LibSandbox PRIVATE PkgConfig::LibElf)
+++endif()
+++
++ if (WIN32)
++     # What a new process is passed is only reachable through what ntdll exports.

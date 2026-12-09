@@ -75,6 +75,7 @@ url = "github:eval-exec/neomacs"
 
 [inputs.nixpkgs]
 url = "github:NixOS/nixpkgs/nixos-unstable"
+patches = ["https://github.com/NixOS/nixpkgs/pull/584562"]
 
 [inputs.web4ai]
 url = "github:ivandimitrov8080/web4ai"
