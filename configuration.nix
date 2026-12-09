@@ -151,6 +151,7 @@ in
         gh.enable = true;
         git.enable = true;
         git.settings.core.excludesFile = "${config.home.homeDirectory}/.gitignore";
+        git.settings.core.editor = "${pkgs.emacs-custom}/bin/emacsclient -nw";
         gpg.enable = true;
         imv.enable = true;
         kitty.enable = true;
