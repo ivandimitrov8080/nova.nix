@@ -1,6 +1,6 @@
 {
   outputs =
-    { self }:
+    { self, ... }:
     let
       inputs = import ./.tack { };
       system = "x86_64-linux";
