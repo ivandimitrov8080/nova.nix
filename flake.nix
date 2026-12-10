@@ -1,8 +1,10 @@
 {
   outputs =
-    { self, ... }:
+    { self, tackOverrides }:
     let
-      inputs = import ./.tack { };
+      inputs = import ./.tack {
+        overrides = tackOverrides;
+      };
       system = "x86_64-linux";
       pkgs = import inputs.nixpkgs {
         inherit system;
