@@ -199,72 +199,85 @@ in
             margin_bottom = 0;
             margin_left = 0;
             margin_top = 0;
-            menu = [
-              {
-                key = "p";
-                desc = "Power";
-                submenu = [
-                  {
-                    key = "s";
-                    desc = "Sleep";
-                    cmd = "systemctl suspend";
-                  }
-                  {
-                    key = "r";
-                    desc = "Reboot";
-                    cmd = "reboot";
-                  }
-                  {
-                    key = "o";
-                    desc = "Off";
-                    cmd = "poweroff";
-                  }
-                ];
-              }
-              {
-                key = "k";
-                desc = "Kill";
-                cmd = "nu -c 'ps | select pid name | sort-by pid | (to tsv -n | rofi -dmenu -i -p \"kill\") | from tsv -n | get 0.column0 | ^kill $in'";
-              }
-              {
-                key = "K";
-                desc = "Kill!";
-                cmd = "nu -c 'ps | select pid name | sort-by pid | (to tsv -n | rofi -dmenu -i -p \"kill!\") | from tsv -n | get 0.column0 | ^kill -9 $in'";
-              }
-              {
-                key = "v";
-                desc = "Set volume";
-                cmd = "nu -c 'rofi -dmenu -i -p \"Volume %\" | wpctl set-volume @DEFAULT_AUDIO_SINK@ $\"($in)%\"'";
-              }
-              {
-                key = "b";
-                desc = "Set brightness";
-                cmd = "nu -c 'rofi -dmenu -i -p \"Brightness %\" | brightnessctl set $\"($in)%\"'";
-              }
-              (
-                let
-                  open = [
+            menu =
+              let
+                cfg = config.programs.nushell;
+                nu = "${cfg.package}/bin/nu --config ${cfg.configDir}/config.nu -c";
+                nuCmd = cmd: "${nu} '${cmd}'";
+                withNu =
+                  items:
+                  map (
+                    i:
+                    (if i ? cmd then i // { cmd = nuCmd i.cmd; } else i)
+                    // (if i ? submenu then { submenu = withNu i.submenu; } else { })
+                  ) items;
+              in
+              withNu [
+                {
+                  key = "p";
+                  desc = "Power";
+                  submenu = [
                     {
-                      name = "GitHub: NixOS unstable";
-                      value = "https://github.com/NixOS/nixpkgs/tree/nixos-unstable";
+                      key = "s";
+                      desc = "Sleep";
+                      cmd = "systemctl suspend";
                     }
                     {
-                      name = "Noogle";
-                      value = "https://noogle.dev";
+                      key = "r";
+                      desc = "Reboot";
+                      cmd = "reboot";
                     }
                     {
-                      name = "NixOS Manual: unstable";
-                      value = "https://nixos.org/manual/nixos/unstable";
+                      key = "o";
+                      desc = "Off";
+                      cmd = "poweroff";
                     }
                   ];
-                in
-                {
-                  key = "o";
-                  desc = "Open";
-                  cmd = "nu -c 'let opts = (open ${pkgs.writers.writeJSON "json" open} | from json); ropen ...$opts'";
                 }
-              )
-            ];
+                {
+                  key = "k";
+                  desc = "Kill";
+                  cmd = "ps | select pid name | sort-by pid | (to tsv -n | rofi -dmenu -i -p \"kill\") | from tsv -n | get 0.column0 | ^kill $in";
+                }
+                {
+                  key = "K";
+                  desc = "Kill!";
+                  cmd = "ps | select pid name | sort-by pid | (to tsv -n | rofi -dmenu -i -p \"kill!\") | from tsv -n | get 0.column0 | ^kill -9 $in";
+                }
+                {
+                  key = "v";
+                  desc = "Set volume";
+                  cmd = "rofi -dmenu -i -p \"Volume %\" | wpctl set-volume @DEFAULT_AUDIO_SINK@ $\"($in)%\"";
+                }
+                {
+                  key = "b";
+                  desc = "Set brightness";
+                  cmd = "rofi -dmenu -i -p \"Brightness %\" | brightnessctl set $\"($in)%\"";
+                }
+                (
+                  let
+                    open = [
+                      {
+                        name = "GitHub: NixOS unstable";
+                        value = "https://github.com/NixOS/nixpkgs/tree/nixos-unstable";
+                      }
+                      {
+                        name = "Noogle";
+                        value = "https://noogle.dev";
+                      }
+                      {
+                        name = "NixOS Manual: unstable";
+                        value = "https://nixos.org/manual/nixos/unstable";
+                      }
+                    ];
+                  in
+                  {
+                    key = "o";
+                    desc = "Open";
+                    cmd = "let opts = (open ${pkgs.writers.writeJSON "json" open} | from json); ropen ...$opts";
+                  }
+                )
+              ];
           };
         };
       };
