@@ -786,7 +786,7 @@ Bind this around loops that touch many entries.")
                   (insert data)
                   (xterm-color-colorize-buffer)
                   (view-mode 1)
-                  (pop-to-buffer (current-buffer)))))))
+                  (switch-to-buffer (current-buffer)))))))
 
 (defun translate ()
   "Translate a region."
