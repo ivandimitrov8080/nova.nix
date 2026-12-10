@@ -243,7 +243,6 @@ in
               }
               (
                 let
-                  inherit (builtins) toJSON;
                   open = [
                     {
                       name = "GitHub: NixOS unstable";
@@ -262,7 +261,7 @@ in
                 {
                   key = "o";
                   desc = "Open";
-                  cmd = "nu -c '${toJSON open} | (let n = ($in.name | to text | rofi -dmenu -p \"Open\"); $in | where name == $n) | xdg-open ...$in.value'";
+                  cmd = "nu -c 'let opts = (open ${pkgs.writers.writeJSON "json" open} | from json); ropen ...$opts'";
                 }
               )
             ];

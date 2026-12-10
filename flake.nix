@@ -21,7 +21,7 @@
       };
     in
     {
-      inherit self inputs;
+      inherit self inputs pkgs;
       nixosConfigurations.default = host;
       nixosConfigurations.nova = host;
       overlays.default = import ./overlay.nix { inherit inputs self; };
