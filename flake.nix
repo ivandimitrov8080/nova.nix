@@ -25,10 +25,13 @@
       nixosConfigurations.default = host;
       nixosConfigurations.nova = host;
       overlays.default = import ./overlay.nix { inherit inputs self; };
-      packages.x86_64-linux.emacs = pkgs.emacs-custom;
-      packages.x86_64-linux.neomacs = pkgs.neomacs;
-      packages.x86_64-linux.polars = pkgs.nushellPlugins.polars;
-      packages.x86_64-linux.options = pkgs.optionsJsonNixos;
-      packages.x86_64-linux.rofrecently = pkgs.rofrecently;
+      packages.x86_64-linux = {
+        emacs = pkgs.emacs-custom;
+        neomacs = pkgs.neomacs;
+        polars = pkgs.nushellPlugins.polars;
+        options = pkgs.optionsJsonNixos;
+        rofrecently = pkgs.rofrecently;
+        askpass = pkgs.askpass;
+      };
     };
 }
