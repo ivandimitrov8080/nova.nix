@@ -35,7 +35,6 @@
   pandoc,
   discount,
   nix,
-  askpass,
   tree,
   openssh,
   ddgr,
@@ -124,7 +123,6 @@ let
         xterm-color
 
         # binaries
-        askpass
         tree
         openssh
         ddgr
