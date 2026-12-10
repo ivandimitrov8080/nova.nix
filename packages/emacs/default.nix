@@ -78,7 +78,7 @@ let
         rust-mode
         elm-mode
         haskell-ts-mode
-        nushell-mode
+        nushell-ts-mode
         typst-ts-mode
         markdown-mode
         yaml-mode
