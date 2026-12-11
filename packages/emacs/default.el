@@ -830,5 +830,5 @@ Bind this around loops that touch many entries.")
   (compile "askpass | ssh vpsfree-ivand 'cd ~/src/vps.nix; git pull; tack materialize; sudo -S nixos-rebuild switch --flake'"))
 
 ;;; Final setup
-(provide 'emacs)
-;;; emacs.el ends here
+(provide 'default)
+;;; default.el ends here
