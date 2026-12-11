@@ -822,7 +822,7 @@ Bind this around loops that touch many entries.")
 (defun rebuild-nova ()
   "Rebuild nova."
   (interactive)
-  (compile "cd ~/src/hosts.nix; nixos-rebuild switch --flake --sudo"))
+  (compile "cd ~/src/hosts.nix; tack update; nixos-rebuild switch --flake --sudo"))
 
 (defun rebuild-vps ()
   "Rebuild vpsfree-ivand."

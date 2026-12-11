@@ -21,9 +21,9 @@
     "type": "github",
     "owner": "ivandimitrov8080",
     "repo": "configuration.nix",
-    "rev": "323a61ae1352a8cc7086ccb66f782820c11d8d5d",
-    "narHash": "sha256-WNEYGS9m47AkXUa1mhlb4TFef1PqYZjKB1I9MRuyFoY=",
-    "lastModified": 1796838575,
+    "rev": "02145413b7ca0edb60ccb194973d32df214d2a0d",
+    "narHash": "sha256-papSIifEzKdHVZvELUf7oriujv5zD+hWUMXzgiUOAeM=",
+    "lastModified": 1796906164,
     "public": true
   },
   "disko": {
@@ -48,9 +48,9 @@
     "type": "github",
     "owner": "eval-exec",
     "repo": "neomacs",
-    "rev": "2ad8e155d2c692a7f89ba9d79a7eda7ed5198b97",
-    "narHash": "sha256-Ah9JpNzGYzpNnSDCeU9RV90KSpvpeJ6KrociBZyLGyQ=",
-    "lastModified": 1796864726,
+    "rev": "221bc13a4142737cafd8138ca108851645ea25c5",
+    "narHash": "sha256-oIH8bVbY18tfei4mfVVM22vppjTEI3UvoPsHznkhJnI=",
+    "lastModified": 1796950884,
     "public": true
   },
   "nixpkgs": {
@@ -81,9 +81,9 @@
     "type": "github",
     "owner": "ivandimitrov8080",
     "repo": "web4ai",
-    "rev": "49840ee00677ea8967a16d27061f10935aceca98",
-    "narHash": "sha256-9NrIAmqaNPAlbIPcn05gJpBNb4WwLPzHCFiEwiwoI7M=",
-    "lastModified": 1796655179,
+    "rev": "5c02af7e5bd355d75f1536e35a99488628d359d0",
+    "narHash": "sha256-Fa7y6/HxS59ZUjJ3T1vxUEDB2s3VHBXvG9n1sjaWs04=",
+    "lastModified": 1796980792,
     "public": true
   }
 }
