@@ -8,21 +8,13 @@ let
 in
 {
   web4ai = inputs.web4ai.packages.${prev.stdenv.hostPlatform.system}.default;
-  emacs-custom = callPackage ./packages/emacs { inherit inputs; };
+  emacs-custom = callPackage ./packages/emacs { emacs = prev.emacs-pgtk; };
   neomacs = callPackage ./packages/emacs {
-    inherit inputs;
-    emacs-unstable-pgtk =
-      inputs.neomacs.packages.${prev.stdenv.hostPlatform.system}.default.overrideAttrs
-        (old: {
-          meta.platforms = final.emacs-unstable-pgtk.meta.platforms;
-          passthru = (old.passthru or { }) // {
-            withTreeSitter = true;
-          };
-          postInstall = (old.postInstall or "") + ''
-            mkdir -p "$out/nix-support"
-            cat ${final.emacs-unstable-pgtk}/nix-support/setup-hook >> "$out/nix-support/setup-hook"
-          '';
-        });
+    emacs = inputs.neomacs.packages.${prev.stdenv.hostPlatform.system}.default.overrideAttrs (old: {
+      passthru = (old.passthru or { }) // {
+        withTreeSitter = true;
+      };
+    });
   };
   emacsPackagesFor =
     emacs:

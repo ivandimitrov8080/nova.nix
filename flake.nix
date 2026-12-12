@@ -31,7 +31,6 @@
         polars = pkgs.nushellPlugins.polars;
         options = pkgs.optionsJsonNixos;
         rofrecently = pkgs.rofrecently;
-        askpass = pkgs.askpass;
       };
     };
 }

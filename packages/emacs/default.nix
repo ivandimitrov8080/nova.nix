@@ -1,5 +1,5 @@
 {
-  emacs-pgtk,
+  emacs,
   emacsPackagesFor,
   pass,
   sops,
@@ -42,8 +42,8 @@
   ...
 }:
 let
-  epkgs = emacsPackagesFor emacs-pgtk;
-  init = emacs-pgtk.pkgs.trivialBuild {
+  epkgs = emacsPackagesFor emacs;
+  init = epkgs.trivialBuild {
     pname = "emacs";
     version = "0.1.0";
     src = ./default.el;
@@ -201,4 +201,4 @@ let
       ];
   };
 in
-emacs-pgtk.pkgs.withPackages (_epkgs: [ init ])
+epkgs.withPackages (_epkgs: [ init ])
