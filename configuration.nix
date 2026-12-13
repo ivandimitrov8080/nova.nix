@@ -107,9 +107,16 @@ in
       let
         cfg = config.programs.nushell;
         nu = "${cfg.package}/bin/nu --config ${cfg.configDir}/config.nu -c";
-        nuCmd = cmd: pkgs.writers.writeNu "nucmd" ''
-          ${nu} '${cmd}'
-        '';
+        nuCmd =
+          cmd:
+          pkgs.writers.writeNu "nucmd" ''
+            ${nu} '${cmd}'
+          '';
+        nuBin =
+          name: cmd:
+          pkgs.writers.writeNuBin name ''
+            ${nu} '${cmd}'
+          '';
       in
       {
         imports = [
@@ -145,6 +152,7 @@ in
           uutils-coreutils-noprefix
           xdg-user-dirs
           xdg-utils
+          (nuBin "askpass" "askpass")
         ];
         home.sessionVariables = {
           SUDO_ASKPASS = nuCmd "askpass";
