@@ -30,7 +30,6 @@
         neomacs = pkgs.neomacs;
         polars = pkgs.nushellPlugins.polars;
         options = pkgs.optionsJsonNixos;
-        rofrecently = pkgs.rofrecently;
       };
     };
 }

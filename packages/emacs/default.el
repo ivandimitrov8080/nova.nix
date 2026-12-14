@@ -77,6 +77,7 @@
 (require 'xterm-color)
 (require 'ddgr)
 (require 'button)
+(require 'refactor)
 (with-eval-after-load 'magit
   (require 'forge))
 

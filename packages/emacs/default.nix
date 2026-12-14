@@ -121,6 +121,7 @@ let
         inhibit-mouse
         request
         xterm-color
+        refactor
 
         # binaries
         tree
