@@ -78,6 +78,7 @@ in
     hostPlatform = "x86_64-linux";
     overlays = [
       inputs.configuration.overlays.default
+      inputs.emacs-overlay.overlays.default
       self.overlays.default
     ];
   };

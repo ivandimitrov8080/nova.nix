@@ -262,6 +262,8 @@ PROMPT is the full text comint would otherwise show in the minibuffer."
 (add-to-list 'eglot-server-programs '(python-ts-mode . ("pyright-langserver" "--stdio")))
 (add-to-list 'eglot-server-programs '(toml-ts-mode . ("taplo" "lsp" "stdio")))
 
+(add-hook 'refactor-backend-functions #'eglot-refactor-backend)
+
 (setq haskell-ts-prettify-symbols t
       haskell-ts-prettify-words t
       elm-format-on-save t

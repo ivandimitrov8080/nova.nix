@@ -3,6 +3,7 @@
     "catppuccin": "github:catppuccin/nix",
     "configuration": "github:ivandimitrov8080/configuration.nix",
     "disko": "github:nix-community/disko/latest",
+    "emacs-overlay": "github:nix-community/emacs-overlay",
     "home-manager": "github:nix-community/home-manager",
     "neomacs": "github:eval-exec/neomacs",
     "nixpkgs": "github:NixOS/nixpkgs/nixos-unstable",
@@ -35,22 +36,31 @@
     "lastModified": 1768920986,
     "public": true
   },
+  "emacs-overlay": {
+    "type": "github",
+    "owner": "nix-community",
+    "repo": "emacs-overlay",
+    "rev": "2ecff68bb0ce9b90b9b4b599722fb786aa92a865",
+    "narHash": "sha256-vvT/Dd27EhJhRaaDTjiZtVb7OsxOgm/JmUg2tVOtkNI=",
+    "lastModified": 1797231526,
+    "public": true
+  },
   "home-manager": {
     "type": "github",
     "owner": "nix-community",
     "repo": "home-manager",
-    "rev": "0b24159c6be524bdfa9f757e679c3d3f35cae85e",
-    "narHash": "sha256-BAeblF1vhRSieACIPO/f7nRQf3Sg+SjUnzUfTohkbkg=",
-    "lastModified": 1797038586,
+    "rev": "e07373d2912055ee814b53067971ab098ac153d6",
+    "narHash": "sha256-Pxvay1c8AFqkWxksNkV3MF1vt8HlNSbP+hqBeVnub4U=",
+    "lastModified": 1797138132,
     "public": true
   },
   "neomacs": {
     "type": "github",
     "owner": "eval-exec",
     "repo": "neomacs",
-    "rev": "84289cc2e18d327be4b28d1a6cb79c3de54a24af",
-    "narHash": "sha256-/bG4MoGJSaL0G/onCBqyG6IUhHxiAaKUjU9A7IwK9Qw=",
-    "lastModified": 1797088648,
+    "rev": "e2b919c2d92721b3a24d754568929e4f017178c5",
+    "narHash": "sha256-UhAGFfOHePTAYgEPNkJQFohSWZgCir1AbVv2J/IkbyY=",
+    "lastModified": 1797218812,
     "public": true
   },
   "nixpkgs": {
