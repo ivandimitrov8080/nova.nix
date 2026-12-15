@@ -22,9 +22,9 @@
     "type": "github",
     "owner": "ivandimitrov8080",
     "repo": "configuration.nix",
-    "rev": "02145413b7ca0edb60ccb194973d32df214d2a0d",
-    "narHash": "sha256-papSIifEzKdHVZvELUf7oriujv5zD+hWUMXzgiUOAeM=",
-    "lastModified": 1796906164,
+    "rev": "55bf2c87463e38777c96ddd20ab7473faaa716f0",
+    "narHash": "sha256-wSNFLcjKFx40DQeJlJL2uRPPRXirIgVKyn23WBWl4vw=",
+    "lastModified": 1797366567,
     "public": true
   },
   "disko": {

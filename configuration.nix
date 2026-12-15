@@ -366,10 +366,6 @@ in
                 xkb_options = "grp:win_space_toggle";
                 xkb_variant = ",phonetic";
               };
-              "type:touchpad" = {
-                tap = "enabled";
-                dwt = "enabled";
-              };
             };
           };
         };
