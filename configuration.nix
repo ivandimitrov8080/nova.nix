@@ -23,6 +23,9 @@ in
   ];
   hardware.firmware = [ pkgs.linux-firmware ];
   boot = {
+    binfmt = {
+      emulatedSystems = [ "aarch64-linux" ];
+    };
     loader.limine = {
       resolution = "1920x1080";
       style.interface.resolution = "1920x1080";
