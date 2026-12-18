@@ -475,6 +475,7 @@ in
   programs = {
     java.enable = true;
     tack.enable = true;
+    mepo.enable = true;
   };
   system.stateVersion = config.system.nixos.release;
   custom = {
