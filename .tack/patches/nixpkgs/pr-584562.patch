@@ -1,8 +1,8 @@
 diff --git a/nixos/tests/ladybird.nix b/nixos/tests/ladybird.nix
-index 1f8aa6ed6879b3..27a6c97720ad5c 100644
+index 1f8aa6ed6879b3..2ae46908da0cf2 100644
 --- a/nixos/tests/ladybird.nix
 +++ b/nixos/tests/ladybird.nix
-@@ -9,26 +9,49 @@
+@@ -9,30 +9,58 @@
    };
  
    nodes.machine =
@@ -48,13 +48,25 @@ index 1f8aa6ed6879b3..27a6c97720ad5c 100644
 +    from datetime import timedelta
 +
      machine.wait_for_x()
-     machine.succeed("echo '<!DOCTYPE html><html><body><h1>Hello world</h1></body></html>' > page.html")
+-    machine.succeed("echo '<!DOCTYPE html><html><body><h1>Hello world</h1></body></html>' > page.html")
 -    machine.execute("Ladybird file://$(pwd)/page.html >&2 &")
-+    machine.execute("ladybird file://$(pwd)/page.html >&2 &")
++    # Ladybird skips the first-run welcome page when given a URL on the command line.
++    # Navigate to the local file only after checking the welcome page.
++    # https://github.com/LadybirdBrowser/ladybird/pull/18067
++    machine.execute("ladybird >&2 &")
      machine.wait_for_window("Ladybird")
-     # On first launch, the welcome tab is selected before the requested page.
+-    # On first launch, the welcome tab is selected before the requested page.
      machine.wait_for_text("Welcome to Ladybird")
-@@ -42,5 +65,11 @@
+-    machine.send_key("ctrl-tab")
++    machine.screenshot("welcome")
++
++    machine.succeed("echo '<!DOCTYPE html><html><body><h1>Hello world</h1></body></html>' > /tmp/page.html")
++    machine.send_key("ctrl-l")
++    machine.send_chars("file:///tmp/page.html\n")
+     machine.wait_for_text("Hello world")
+     machine.screenshot("screen")
+ 
+@@ -42,5 +70,11 @@
      machine.send_chars("file:///tmp/ladybird-test.pdf\n")
      machine.wait_for_text("PDF rendering works")
      machine.screenshot("pdf")
@@ -115,7 +127,7 @@ index 00000000000000..728dc5dff62461
 +  };
 +})
 diff --git a/pkgs/by-name/la/ladybird/package.nix b/pkgs/by-name/la/ladybird/package.nix
-index 09d783219df57b..9fcd41c6067e03 100644
+index 07e4e593016059..e84e1eaaa4b8ba 100644
 --- a/pkgs/by-name/la/ladybird/package.nix
 +++ b/pkgs/by-name/la/ladybird/package.nix
 @@ -2,8 +2,10 @@
@@ -176,7 +188,7 @@ index 09d783219df57b..9fcd41c6067e03 100644
    sdl3,
    icu78,
    simdjson,
-@@ -62,65 +61,85 @@
+@@ -62,65 +61,86 @@
    zmij,
  }:
  
@@ -186,7 +198,7 @@ index 09d783219df57b..9fcd41c6067e03 100644
  stdenv.mkDerivation (finalAttrs: {
    pname = "ladybird";
 -  version = "0-unstable-2026-11-01";
-+  version = "2026.50.0";
++  version = "2026.51.1";
  
    src = fetchFromGitHub {
      owner = "LadybirdBrowser";
@@ -194,7 +206,7 @@ index 09d783219df57b..9fcd41c6067e03 100644
 -    rev = "7ec8a4e31c2690dbede396ca5abee52c5050d895";
 -    hash = "sha256-DMmHl2bV4aucB8BU9K3IHC/0ecF+JTyQpeqGj6aGWnw=";
 +    tag = finalAttrs.version;
-+    hash = "sha256-hgpE1qyHSB71Ll+KPley+KXpPQg99edDbmhRIpfgCkU=";
++    hash = "sha256-Ac3KOQnUo/GSKXvHJyPtemluhCwthe8ITep2wKbmaCk=";
 +    nativeBuildInputs = [ gitMinimal ];
 +    # Keep the commit shown in About Ladybird when building from an archive.
 +    postFetch = ''
@@ -208,7 +220,7 @@ index 09d783219df57b..9fcd41c6067e03 100644
    cargoDeps = rustPlatform.fetchCargoVendor {
      inherit (finalAttrs) pname version src;
 -    hash = "sha256-o4MoxCSyhKp8jtkyTnTgue0JvVbBqGQshb9+UvppICg=";
-+    hash = "sha256-htUEGrjHnloygPL6neIQCmkKI9zUEps+2BmR8Ti5qJU=";
++    hash = "sha256-DzmkMwYNeZ8KUkL4DN6BF22PyLUsczhOOKZ8xmRo7yM=";
    };
  
 -  patches = lib.optionals stdenv.hostPlatform.isDarwin [
@@ -217,6 +229,7 @@ index 09d783219df57b..9fcd41c6067e03 100644
 -  ];
 +  patches =
 +    lib.optionals stdenv.hostPlatform.isLinux [
++      # https://github.com/LadybirdBrowser/ladybird/issues/15448
 +      ./patches/linux-native-egl.patch
 +    ]
 +    ++ lib.optionals stdenv.hostPlatform.isDarwin [
@@ -281,7 +294,13 @@ index 09d783219df57b..9fcd41c6067e03 100644
      # HSTS preload data is the only remaining downloaded data cache.
      mkdir -p build/Caches
      cmakeFlagsArray+=("-DLADYBIRD_CACHE_DIR=$PWD/build/Caches")
-@@ -134,7 +153,6 @@ stdenv.mkDerivation (finalAttrs: {
+@@ -131,12 +151,12 @@ stdenv.mkDerivation (finalAttrs: {
+ 
+   strictDeps = true;
+   __structuredAttrs = true;
++
+   nativeBuildInputs = [
+     cargo
      cmake
      gitMinimal
      ninja
@@ -289,7 +308,7 @@ index 09d783219df57b..9fcd41c6067e03 100644
      pkg-config
      python3
      rustPlatform.cargoSetupHook
-@@ -145,7 +163,14 @@ stdenv.mkDerivation (finalAttrs: {
+@@ -147,7 +167,14 @@ stdenv.mkDerivation (finalAttrs: {
    ++ lib.optionals stdenv.hostPlatform.isDarwin [
      makeWrapper
      libicns
@@ -305,7 +324,7 @@ index 09d783219df57b..9fcd41c6067e03 100644
    ];
  
    buildInputs = [
-@@ -160,13 +185,12 @@ stdenv.mkDerivation (finalAttrs: {
+@@ -162,13 +189,12 @@ stdenv.mkDerivation (finalAttrs: {
      angle # libEGL
      libGL
      libjpeg_turbo
@@ -322,7 +341,7 @@ index 09d783219df57b..9fcd41c6067e03 100644
        # Ladybird uses heap APIs removed in mimalloc 3.
        version = "2.2.7";
        src = fetchFromGitHub {
-@@ -175,7 +199,9 @@ stdenv.mkDerivation (finalAttrs: {
+@@ -177,7 +203,9 @@ stdenv.mkDerivation (finalAttrs: {
          tag = "v2.2.7";
          hash = "sha256-z9qMOTcGkURblZChXDGfQ58hrql52lG6EE1NQmxxuj0=";
        };
@@ -333,7 +352,7 @@ index 09d783219df57b..9fcd41c6067e03 100644
      openssl
      qt6Packages.qtbase
      sdl3
-@@ -196,7 +222,6 @@ stdenv.mkDerivation (finalAttrs: {
+@@ -198,7 +226,6 @@ stdenv.mkDerivation (finalAttrs: {
          '';
      }))
      wuffs
@@ -341,7 +360,7 @@ index 09d783219df57b..9fcd41c6067e03 100644
      icu78
      simdjson
      sqlite
-@@ -204,10 +229,15 @@ stdenv.mkDerivation (finalAttrs: {
+@@ -206,10 +233,15 @@ stdenv.mkDerivation (finalAttrs: {
      zmij
    ]
    ++ lib.optionals stdenv.hostPlatform.isLinux [
@@ -358,7 +377,7 @@ index 09d783219df57b..9fcd41c6067e03 100644
      qt6Packages.qtwayland
      vulkan-headers
      vulkan-loader
-@@ -219,38 +249,41 @@ stdenv.mkDerivation (finalAttrs: {
+@@ -221,68 +253,66 @@ stdenv.mkDerivation (finalAttrs: {
    ];
  
    cmakeFlags = [
@@ -385,13 +404,26 @@ index 09d783219df57b..9fcd41c6067e03 100644
 -  # ld: [...]/libGL.so.1: error adding symbols: DSO missing from command line
 -  # https://github.com/LadybirdBrowser/ladybird/issues/371#issuecomment-2616415434
 -  env.NIX_LDFLAGS = lib.optionalString stdenv.hostPlatform.isLinux "-lGL " + "-lfontconfig";
--
++  # WebDriver depends on the browser and its helpers, but skips the standalone utilities.
++  ninjaFlags = [ "WebDriver" ];
++
++  installPhase = ''
++    runHook preInstall
++
++    cmake --install . --component ladybird_Runtime
++    ${lib.optionalString stdenv.hostPlatform.isLinux "cmake --install . --component ladybird_Freedesktop"}
++
++    runHook postInstall
++  '';
+ 
    postInstall = lib.optionalString stdenv.hostPlatform.isDarwin ''
      mkdir -p $out/Applications $out/bin
      mv $out/bundle/Ladybird.app $out/Applications
 -    png2icns "$out/Applications/Ladybird.app/Contents/Resources/app_icon.icns" \
 -      ${finalAttrs.src}/UI/Icons/macos/app_icon.iconset/icon_{16x16,32x32,128x128,256x256,512x512,512x512@2x}.png
 -    makeWrapper "$out/Applications/Ladybird.app/Contents/MacOS/Ladybird" "$out/bin/Ladybird"
++    # CMake installs the shared libraries after assembling the app bundle.
++    mv "$out/lib" "$out/Applications/Ladybird.app/Contents/lib"
 +    makeWrapper "$out/Applications/Ladybird.app/Contents/MacOS/ladybird" "$out/bin/ladybird"
    '';
  
@@ -408,13 +440,19 @@ index 09d783219df57b..9fcd41c6067e03 100644
 +      codesign --force --sign - --options runtime --entitlements "$entitlements" \
 +        "$out/Applications/Ladybird.app/Contents/MacOS/$helper"
 +    done
-+    codesign --force --sign - --entitlements ${finalAttrs.src}/Meta/Entitlements.plist \
++    codesign --force --sign - --entitlements UI/ladybird.entitlements \
 +      "$out/Applications/Ladybird.app/Contents/MacOS/ladybird"
 +    codesign --force --sign - --preserve-metadata=entitlements,flags \
        "$out/Applications/Ladybird.app"
    '';
  
-@@ -262,25 +295,7 @@ stdenv.mkDerivation (finalAttrs: {
+-  # Only Ladybird and WebContent need wrapped, if Qt is enabled.
+-  # On linux we end up wrapping some non-Qt apps, like headless-browser.
++  # The macOS bundle has its own launcher above.
+   dontWrapQtApps = stdenv.hostPlatform.isDarwin;
+ 
+-  passthru.tests = {
++  passthru.tests = lib.optionalAttrs stdenv.hostPlatform.isLinux {
      nixosTest = nixosTests.ladybird;
    };
  
@@ -441,7 +479,7 @@ index 09d783219df57b..9fcd41c6067e03 100644
  
    meta = {
      description = "Browser using the SerenityOS LibWeb engine with a Qt GUI";
-@@ -296,6 +311,6 @@ stdenv.mkDerivation (finalAttrs: {
+@@ -298,6 +328,6 @@ stdenv.mkDerivation (finalAttrs: {
        "aarch64-linux"
        "aarch64-darwin"
      ];
@@ -562,10 +600,10 @@ index 6994a4da172bde..3c500c012fbcf4 100644
 +     SandboxContext sandbox_context { mach_server_name, certificates, disable_sandbox };
 diff --git a/pkgs/by-name/la/ladybird/patches/linux-native-egl.patch b/pkgs/by-name/la/ladybird/patches/linux-native-egl.patch
 new file mode 100644
-index 00000000000000..3294180a847c9b
+index 00000000000000..98f59195e94ef7
 --- /dev/null
 +++ b/pkgs/by-name/la/ladybird/patches/linux-native-egl.patch
-@@ -0,0 +1,294 @@
+@@ -0,0 +1,301 @@
 +Load nixpkgs' native EGL before the compositor and video decoder restrict
 +filesystem access. ANGLE and the NVIDIA Vulkan driver load libEGL.so.1
 +dynamically.
@@ -574,7 +612,7 @@ index 00000000000000..3294180a847c9b
 +access to their library directories. Follow dependencies recursively and
 +include Mesa DRI modules loaded dynamically by EGL. Accept store-backed
 +manifests supplied through environment variables, as used by nixGL.
-+Allow Mesa to read its packaged driver configuration alongside them.
++Allow Mesa to read its packaged driver configuration and AMD GPU ID table.
 +
 +--- a/Services/Compositor/main.cpp
 ++++ b/Services/Compositor/main.cpp
@@ -629,7 +667,7 @@ index 00000000000000..3294180a847c9b
 + #include <AK/String.h>
 + #include <LibCore/Directory.h>
 + #include <LibCore/Environment.h>
-+@@ -15,12 +18,147 @@
++@@ -15,12 +18,154 @@
 + #include <LibCore/System.h>
 + #include <LibSandbox/Sandbox.h>
 ++#include <gelf.h>
@@ -759,6 +797,13 @@ index 00000000000000..3294180a847c9b
 ++        auto directory = LexicalPath::dirname(*library);
 ++        if (directory != "@NIX_STORE_DIR@"sv)
 ++            TRY(add_path_if_exists(paths, directory, PathRule::Access::ReadOnly));
+++
+++        // libdrm opens its AMD GPU ID table separately from its shared libraries.
+++        if (LexicalPath::basename(*library).starts_with("libdrm_amdgpu.so."sv)) {
+++            auto table = LexicalPath::join(LexicalPath::dirname(directory), "share/libdrm/amdgpu.ids"sv).string();
+++            if (auto resolved_table = resolve_nix_store_path(table); resolved_table.has_value())
+++                TRY(add_path_if_exists(paths, *resolved_table, PathRule::Access::ReadOnly));
+++        }
 ++        append_elf_dependencies(*library, pending);
 ++    }
 ++    return {};
@@ -779,7 +824,7 @@ index 00000000000000..3294180a847c9b
 +     auto file = Core::File::open(manifest_path, Core::File::OpenMode::Read);
 +     if (file.is_error())
 +         return {};
-+@@ -35,6 +173,10 @@
++@@ -35,6 +180,10 @@
 +         if (!library_path.has_value() || !library_path->contains('/'))
 +             return {};
 +         auto path = LexicalPath::absolute_path(LexicalPath::dirname(manifest_path), *library_path);
@@ -790,7 +835,7 @@ index 00000000000000..3294180a847c9b
 +         return add_path_if_exists(paths, path, PathRule::Access::ReadOnly);
 +     };
 +
-+@@ -53,19 +195,21 @@
++@@ -53,19 +202,21 @@
 + }
 +
 + // Allows a manifest, or every manifest in a directory, along with the libraries that they point to.
@@ -816,7 +861,7 @@ index 00000000000000..3294180a847c9b
 +         return IterationDecision::Continue;
 +     });
 + }
-+@@ -102,6 +246,13 @@
++@@ -102,6 +253,13 @@
 +     }
 +     for (auto directory : { "/etc/glvnd/egl_vendor.d"sv, "/usr/share/glvnd/egl_vendor.d"sv })
 +         TRY(add_manifest_paths(paths, directory));
@@ -830,7 +875,7 @@ index 00000000000000..3294180a847c9b
 +
 +     static constexpr Array manifest_variables {
 +         "VK_DRIVER_FILES"sv,
-+@@ -119,7 +270,7 @@
++@@ -119,7 +277,7 @@
 +         if (!value.has_value())
 +             continue;
 +         for (auto entry : value->split_view(':'))
@@ -839,7 +884,7 @@ index 00000000000000..3294180a847c9b
 +     }
 +     return {};
 + }
-+@@ -155,6 +306,7 @@
++@@ -155,6 +313,7 @@
 +     TRY(add_path_if_exists(paths, "/etc/glvnd"sv, PathRule::Access::ReadOnly));
 +     TRY(add_path_if_exists(paths, "/usr/share/glvnd"sv, PathRule::Access::ReadOnly));
 +     TRY(add_path_if_exists(paths, "/usr/share/drirc.d"sv, PathRule::Access::ReadOnly));
