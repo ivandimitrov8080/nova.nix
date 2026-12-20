@@ -485,6 +485,7 @@ in
     wireguard = {
       enable = true;
       killswitch = true;
+      localhost = true;
       ips = [ "10.0.0.2/32" ];
       privateKeyFile = "/etc/systemd/network/wg0.key";
       peers = [
