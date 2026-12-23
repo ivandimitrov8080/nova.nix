@@ -90,9 +90,9 @@
     "type": "github",
     "owner": "ivandimitrov8080",
     "repo": "web4ai",
-    "rev": "2a791bed92cd1ebfb13d12b051d4edcb786849e1",
-    "narHash": "sha256-gHE40wPxwE1Lp0X7hcmq8uJDxjum9yfdgMj2m7L+yt8=",
-    "lastModified": 1797088238,
+    "rev": "2fe626c05c7cc0aeb1ac649e0f03b40448c47bdc",
+    "narHash": "sha256-LytSErKbYeKc6TUEdLTDOM1UgYdovZ2Tdqz7uOaJqcA=",
+    "lastModified": 1798008259,
     "public": true
   }
 }
