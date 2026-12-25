@@ -422,7 +422,8 @@ PROMPT is the full text comint would otherwise show in the minibuffer."
   "Connect to ement."
   (interactive)
   (ement-connect :user-id "@ivan:idimitrov.dev"
-                 :password (password-store-get "soc/matrix.idimitrov.dev/ivan"))
+                 :password (password-store-get "soc/matrix.idimitrov.dev/ivan")
+                 :uri-prefix "http://127.0.0.1:8009")
   (ement-room-self-insert-mode t)
   (setq ement-room-send-message-filter 'ement-room-send-org-filter))
 

@@ -84,6 +84,9 @@ in
       inputs.emacs-overlay.overlays.default
       self.overlays.default
     ];
+    config.permittedInsecurePackages = [
+      "pantalaimon-0.10.6"
+    ];
   };
   nix.registry = {
     self.flake = self;
@@ -324,6 +327,17 @@ in
             defaultEditor = true;
             client.enable = true;
             startWithUserSession = "graphical";
+          };
+          pantalaimon = {
+            enable = true;
+            settings = {
+              local-matrix = {
+                Homeserver = "https://matrix.idimitrov.dev";
+                ListenAddress = "127.0.0.1";
+                ListenPort = 8009;
+                SSL = true;
+              };
+            };
           };
         };
         systemd.user.services = {
